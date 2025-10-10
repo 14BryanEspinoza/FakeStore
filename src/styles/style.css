@@ -1,3 +1,7 @@
+/* Import Styles TailwindCss */
+@import 'tailwindcss';
+
+/* Body */
 body {
   font-family: 'Electrolize', sans-serif;
 }
