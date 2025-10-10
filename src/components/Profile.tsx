@@ -45,7 +45,7 @@ export const Profile = ({ clickModal }: ProfileProps) => {
             <h2 className="mb-2 font-bold">Bryan Sanchez</h2>
             <p className="text-sm font-light">Carazo, Nic</p>
             <Button
-              className="flex items-center gap-2 mt-4 py-1 px-3 mx-auto rounded-md bg-blue-300"
+              className="flex items-center gap-2 mt-4 py-1 px-3 mx-auto rounded-md bg-[#538FC3]"
               hover
               onClick={() => { }} >
               <FaPencil />

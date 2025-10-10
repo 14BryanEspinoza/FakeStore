@@ -10,7 +10,7 @@ interface ButtonProps {
 export const Button = ({ children, className, onClick, hover }: ButtonProps) => {
   return (
     <button
-      className={`hover:cursor-pointer ${hover ? 'hover:bg-blue-200 transition-all duration-500' : ''} ${className}`}
+      className={`hover:cursor-pointer ${hover ? 'hover:bg-[#538fc3ae] transition-all duration-500' : ''} ${className}`}
       onClick={onClick}
     >
       {children}

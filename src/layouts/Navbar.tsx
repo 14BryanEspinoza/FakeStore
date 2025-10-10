@@ -19,7 +19,7 @@ export const Navbar = () => {
   }
 
   return (
-    <div className="fixed w-full">
+    <div className="fixed w-full z-20">
       {/* Navbar */}
       <nav className="flex items-center justify-between top-0 z-10 w-4/5 mx-auto py-4 px-8 rounded-b-xl shadow-lg bg-white">
         {/* Logo */}
