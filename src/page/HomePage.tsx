@@ -1,4 +1,4 @@
-import { Header, Navbar, Search } from "../layouts";
+import { Header, Navbar, Search, Category } from "../layouts";
 
 export default function HomePage() {
   return (
@@ -9,6 +9,12 @@ export default function HomePage() {
       <Header />
       {/* Search */}
       <Search />
+      {/* Products */}
+      <div className="w-/">
+        {/* Category */}
+        <Category />
+        {/* Products */}
+      </div>
     </>
   )
 }
