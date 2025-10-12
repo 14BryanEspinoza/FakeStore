@@ -44,12 +44,12 @@ export const Navbar = () => {
         </ul>
         {/* Functions */}
         <div className="flex items-center gap-4">
-          <CustomLink ruta="search" className="p-2 border rounded-3xl border-gray-300" >
+          <a href="#search" className="p-2 border rounded-3xl border-gray-300" >
             <IoSearchOutline />
-          </ CustomLink>
-          <CustomLink ruta="shopping" className="p-2 border rounded-3xl border-gray-300" >
+          </a>
+          <a href="#shopping" className="p-2 border rounded-3xl border-gray-300" >
             <LuShoppingCart />
-          </ CustomLink>
+          </a>
           <Button onClick={handleModal}>
             <img
               src="https://avatars.githubusercontent.com/u/176938854?v=4"

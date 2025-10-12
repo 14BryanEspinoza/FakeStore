@@ -1,6 +1,12 @@
 /* Import Styles TailwindCss */
 @import 'tailwindcss';
 
+/* Estilos para el scroll bar */
+html {
+  scrollbar-width: thin;
+  scroll-behavior: smooth;
+}
+
 /* Body */
 body {
   font-family: 'Electrolize', sans-serif;

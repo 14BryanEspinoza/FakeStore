@@ -1,4 +1,4 @@
-import { Header, Navbar } from "../layouts";
+import { Header, Navbar, Search } from "../layouts";
 
 export default function HomePage() {
   return (
@@ -7,6 +7,8 @@ export default function HomePage() {
       <Navbar />
       {/* Header */}
       <Header />
+      {/* Search */}
+      <Search />
     </>
   )
 }

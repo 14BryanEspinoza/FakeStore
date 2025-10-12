@@ -7,7 +7,7 @@ export const Header = () => {
         alt="one piece background"
         className="w-full h-dvh object-cover object-bottom"
       />
-      <p className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 font-bold text-9xl text-white text-shadow-lg shadow-black">FakeStore</p>
+      <p className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 font-bold text-9xl text-white text-shadow-lg shadow-black">FakeStore</p>
     </div>
   )
 }
