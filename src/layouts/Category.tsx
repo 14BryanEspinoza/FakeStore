@@ -5,7 +5,7 @@ import { fetchProducts, type Product } from "../services/api"
 // Import For Components
 import { Button } from "../components";
 
-// Category Component
+// Layout Category
 export const Category = () => {
   // States
   const [products, setProducts] = useState<Product[]>([]);
@@ -41,14 +41,11 @@ export const Category = () => {
   // Error
   if (error) return <p>Error: {error}</p>
 
-  console.log(products)
-
   // Categories
   const categories = products.map((p) => p.category).filter((value, index, self) => self.indexOf(value) === index);
 
-
   return (
-    <div className="w-4/5 mx-auto">
+    <div className="w-1/5 mx-auto">
       <h2 className="font-bold text-lg mb-2">Category</h2>
       {categories.map((category) => (
         <Button
