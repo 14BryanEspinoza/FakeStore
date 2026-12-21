@@ -1,12 +1,12 @@
 // Import For React
-import { useState } from "react";
+import { useState } from 'react';
 // Import Component
-import { Button, CustomLink, Profile } from "../components";
+import { Button, CustomLink, Profile } from '../components';
 // Import React Icons
-import { IoSearchOutline } from "react-icons/io5";
-import { LuShoppingCart } from "react-icons/lu";
+import { IoSearchOutline } from 'react-icons/io5';
+import { LuShoppingCart } from 'react-icons/lu';
 // Import Assets
-import Logo from "../assets/logo.ico";
+import Logo from '../assets/logo.ico';
 
 // Layout Navbar
 export const Navbar = () => {
@@ -15,52 +15,43 @@ export const Navbar = () => {
 
   // Handle Event Modal
   const handleModal = () => {
-    setOpenModal(!openModal)
-  }
+    setOpenModal(!openModal);
+  };
 
   return (
-    <div className="fixed w-full z-20">
+    <div className='fixed z-20 w-full'>
       {/* Navbar */}
-      <nav className="flex items-center justify-between top-0 z-10 w-4/5 mx-auto py-4 px-8 rounded-b-xl shadow-lg bg-white">
+      <nav className='top-0 z-10 mx-auto flex w-4/5 items-center justify-between rounded-b-xl bg-white px-8 py-4 shadow-lg'>
         {/* Logo */}
-        <div className="flex items-center gap-4 size-8">
-          <img src={Logo} alt="Logo de la App"
-          />
-          <span className="font-bold">
-            FakeStore
-          </span>
+        <div className='flex size-8 items-center gap-4'>
+          <img src={Logo} alt='Logo de la App' />
+          <span className='font-bold'>FakeStore</span>
         </div>
         {/* Links */}
-        <ul className="flex items-center gap-4">
-          <CustomLink ruta="home">
-            Home
-          </CustomLink>
-          <CustomLink ruta="products">
-            Products
-          </CustomLink>
-          <CustomLink ruta="contact">
-            Contact
-          </CustomLink>
+        <ul className='flex items-center gap-4'>
+          <CustomLink ruta='home'>Home</CustomLink>
+          <CustomLink ruta='products'>Products</CustomLink>
+          <CustomLink ruta='contact'>Contact</CustomLink>
         </ul>
         {/* Functions */}
-        <div className="flex items-center gap-4">
-          <a href="#search" className="p-2 border rounded-3xl border-gray-300" >
+        <div className='flex items-center gap-4'>
+          <a href='#search' className='rounded-3xl border border-gray-300 p-2'>
             <IoSearchOutline />
           </a>
-          <a href="#shopping" className="p-2 border rounded-3xl border-gray-300" >
+          <a href='#shopping' className='rounded-3xl border border-gray-300 p-2'>
             <LuShoppingCart />
           </a>
           <Button onClick={handleModal}>
             <img
-              src="https://avatars.githubusercontent.com/u/176938854?v=4"
-              alt="imagen profile"
-              className="size-8 rounded-full"
+              src='https://avatars.githubusercontent.com/u/176938854?v=4'
+              alt='imagen profile'
+              className='size-8 rounded-full'
             />
-          </ Button>
+          </Button>
         </div>
         {/* Modal Profile */}
-        {openModal ? <Profile clickModal={handleModal} /> : " "}
-      </nav >
+        {openModal ? <Profile clickModal={handleModal} /> : ' '}
+      </nav>
     </div>
-  )
-}
+  );
+};

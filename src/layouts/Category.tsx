@@ -1,9 +1,9 @@
 // Import For React
-import { useEffect, useState } from "react"
+import { useEffect, useState } from 'react';
 // Import For Services
-import { fetchProducts, type Product } from "../services/api"
+import { fetchProducts, type Product } from '../services/api';
 // Import For Components
-import { Button } from "../components";
+import { Button } from '../components';
 
 // Layout Category
 export const Category = () => {
@@ -23,39 +23,44 @@ export const Category = () => {
         const data = await fetchProducts();
 
         if (active) setProducts(data);
-      } catch (e: any) {
-        if (active) setError(e?.message ?? 'Error al cargar los productos');
+      } catch (e) {
+        if (active) setError(e instanceof Error ? e.message : 'Error al cargar los productos');
       } finally {
         if (active) setLoading(false);
       }
-    })()
+    })();
 
     // Return
     return () => {
-      active = false
-    }
-  }, [])
+      active = false;
+    };
+  }, []);
 
   // Loading
-  if (loading) return <p>Loading...</p>
+  if (loading) return <p>Loading...</p>;
   // Error
-  if (error) return <p>Error: {error}</p>
+  if (error) return <p>Error: {error}</p>;
 
   // Categories
-  const categories = products.map((p) => p.category).filter((value, index, self) => self.indexOf(value) === index);
+  const categories = products
+    .map((p) => p.category)
+    .filter((value, index, self) => self.indexOf(value) === index);
 
   return (
-    <div className="w-1/5 mx-auto">
-      <h2 className="font-bold text-lg mb-2">Category</h2>
+    <div className='mx-auto w-1/5'>
+      <h2 className='mb-2 text-lg font-bold'>Category</h2>
       {categories.map((category) => (
         <Button
-          onClick={() => { }}
+          onClick={() => {}}
           hover
-          type="Link"
+          type='Link'
           key={category}
           value={category}
-          className="flex -flex-col ml-4" >{category}</Button>
+          className='-flex-col ml-4 flex'
+        >
+          {category}
+        </Button>
       ))}
     </div>
-  )
-}
+  );
+};

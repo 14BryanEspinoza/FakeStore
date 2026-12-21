@@ -1,25 +1,28 @@
 // Import For Components
-import { Button } from "../components"
+import { Button } from '../components';
 
 export const Search = () => {
   return (
-    <div id="search" className="relative flex items-center justify-between bottom-12 z-10 w-4/5 mx-auto py-4 px-8 rounded-t-xl bg-white">
+    <div
+      id='search'
+      className='relative bottom-12 z-10 mx-auto flex w-4/5 items-center justify-between rounded-t-xl bg-white px-8 py-4'
+    >
       {/* Title */}
-      <h2 className="font-bold text-lg">Give All You Need</h2>
+      <h2 className='text-lg font-bold'>Give All You Need</h2>
       {/* Search */}
       <div>
         <input
-          type="text"
-          placeholder="Search of products"
-          className="px-4 py-1 rounded-s-3xl border outline-none border-gray-300"
+          type='text'
+          placeholder='Search of products'
+          className='rounded-s-3xl border border-gray-300 px-4 py-1 outline-none'
         />
         <Button
-          children="Search"
-          onClick={() => { }}
-          className="px-4 py-1 rounded-e-3xl border border-gray-300 bg-[#538FC3]"
+          children='Search'
+          onClick={() => {}}
+          className='rounded-e-3xl border border-gray-300 bg-[#538FC3] px-4 py-1'
           hover
         />
       </div>
     </div>
-  )
-}
+  );
+};
