@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router-dom';
+import { CartDrawer } from './components';
 import { ScrollManager } from './components/ScrollManager';
 import { CartProvider } from './context/CartProvider';
 import { Navbar } from './layouts';
@@ -24,6 +25,7 @@ function App() {
           </Routes>
         </main>
       </div>
+      <CartDrawer />
     </CartProvider>
   );
 }

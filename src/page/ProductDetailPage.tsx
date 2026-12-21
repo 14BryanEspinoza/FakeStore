@@ -10,7 +10,7 @@ export default function ProductDetailPage() {
   const { id: idParam } = useParams();
   const id = parseProductId(idParam);
   const { status, data: product, error, retry } = useProduct(id);
-  const { addItem } = useCart();
+  const { addItem, buyNow } = useCart();
 
   return (
     <section className='mx-auto w-full max-w-6xl px-4 py-10 sm:px-6'>
@@ -109,6 +109,9 @@ export default function ProductDetailPage() {
               <Button onClick={() => addItem(product)}>
                 <LuShoppingCart aria-hidden='true' className='size-4' />
                 Agregar al carrito
+              </Button>
+              <Button variant='secondary' onClick={() => buyNow(product)}>
+                Comprar ahora
               </Button>
             </div>
           </div>
