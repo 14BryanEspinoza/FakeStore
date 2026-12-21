@@ -1,34 +1,12 @@
-import { useEffect, useState } from 'react';
 import { LuStar } from 'react-icons/lu';
 import { Button } from '../components';
-import { fetchProducts, type Product } from '../services/api';
+import { useProducts } from '../hooks';
+import { formatCategory, formatPrice, formatRating } from '../lib/formatters';
 
 export const Products = () => {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { status, data: products, error } = useProducts();
 
-  useEffect(() => {
-    let active = true;
-
-    (async () => {
-      try {
-        const data = await fetchProducts();
-
-        if (active) setProducts(data);
-      } catch (e) {
-        if (active) setError(e instanceof Error ? e.message : 'Error al cargar los productos');
-      } finally {
-        if (active) setLoading(false);
-      }
-    })();
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  if (loading) {
+  if (status === 'idle' || status === 'loading') {
     return (
       <section id='products' aria-labelledby='products-title' className='min-w-0 flex-1'>
         <h2 id='products-title' className='font-display text-2xl font-semibold text-foreground'>
@@ -41,14 +19,14 @@ export const Products = () => {
     );
   }
 
-  if (error) {
+  if (status === 'error') {
     return (
       <section id='products' aria-labelledby='products-title' className='min-w-0 flex-1'>
         <h2 id='products-title' className='font-display text-2xl font-semibold text-foreground'>
           Productos
         </h2>
         <p role='alert' className='mt-4 text-sm text-danger'>
-          {error}
+          {error.message}
         </p>
       </section>
     );
@@ -81,7 +59,7 @@ export const Products = () => {
                 className='h-full w-full object-contain'
               />
               <span className='absolute top-3 right-3 max-w-[70%] truncate rounded-full bg-background/90 px-3 py-1 text-xs font-medium text-foreground'>
-                {product.category}
+                {formatCategory(product.category)}
               </span>
             </div>
             <div className='flex flex-1 flex-col gap-3 p-5'>
@@ -92,13 +70,13 @@ export const Products = () => {
                 <p className='flex items-center gap-1 text-muted'>
                   <LuStar aria-hidden='true' className='size-4 fill-current text-amber-500' />
                   <span className='font-medium text-foreground'>
-                    {product.rating.rate.toFixed(1)}
+                    {formatRating(product.rating.rate)}
                   </span>
                   <span>({product.rating.count})</span>
                   <span className='sr-only'>de 5 estrellas</span>
                 </p>
                 <p className='font-display text-lg font-bold text-foreground'>
-                  ${product.price.toFixed(2)}
+                  {formatPrice(product.price)}
                 </p>
               </div>
               <div className='mt-auto flex flex-wrap gap-2 pt-1'>
