@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="FakeStore">
+  <defs>
+    <linearGradient id="fakestore-logo-gradient" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#538fc3" />
+      <stop offset="1" stop-color="#22537d" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#fakestore-logo-gradient)" />
+  <path d="M24 27v-5a8 8 0 0 1 16 0v5" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" />
+  <path d="M18 26h28l-2.3 22.4A4.5 4.5 0 0 1 39.2 52h-14.4a4.5 4.5 0 0 1-4.5-3.6L18 26Z" fill="#ffffff" />
+  <path d="M27 34h10" stroke="#2b6699" stroke-width="3" stroke-linecap="round" />
+</svg>

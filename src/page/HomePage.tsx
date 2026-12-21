@@ -1,21 +1,14 @@
-import { Header, Navbar, Search, Category, Products } from '../layouts';
+import { Category, Header, Products, Search } from '../layouts';
 
 export default function HomePage() {
   return (
     <>
-      {/* Navbar */}
-      <Navbar />
-      {/* Header */}
       <Header />
-      {/* Search */}
       <Search />
-      {/* Products */}
-      <div className='mx-auto flex w-4/5 justify-center'>
-        {/* Category */}
+      <section className='mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-12 sm:px-6 lg:flex-row lg:items-start'>
         <Category />
-        {/* Products */}
         <Products />
-      </div>
+      </section>
     </>
   );
 }
