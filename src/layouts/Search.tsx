@@ -83,14 +83,14 @@ export const Search = ({ overlap = false }: SearchProps) => {
                   setValue(next);
                   debouncedSetQuery(next);
                 }}
-                className='min-h-11 w-full rounded-full border border-border-strong bg-surface px-4 py-2 pr-11 text-sm text-foreground placeholder:text-muted'
+                className='min-h-11 w-full rounded-full border border-border-strong bg-surface px-4 py-2 pr-12 text-sm text-foreground placeholder:text-muted'
               />
               {value !== '' ? (
                 <button
                   type='button'
                   aria-label='Limpiar búsqueda'
                   onClick={handleClear}
-                  className='absolute inset-y-0 right-1 my-auto inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-muted hover:text-foreground'
+                  className='absolute inset-y-0 right-0 my-auto inline-flex size-11 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-muted hover:text-foreground active:bg-surface-muted'
                 >
                   <LuX aria-hidden='true' className='size-4' />
                 </button>

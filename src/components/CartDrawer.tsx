@@ -119,14 +119,14 @@ function CartDrawerDialog() {
                     width={64}
                     height={64}
                     loading='lazy'
-                    className='size-16 shrink-0 rounded-field border border-border bg-white object-contain p-1'
+                    className='aspect-square size-16 shrink-0 rounded-field border border-border bg-white object-contain p-1'
                   />
                   <div className='min-w-0 flex-1'>
-                    <h3 className='text-sm font-semibold text-foreground'>
+                    <h3 className='text-sm font-semibold text-foreground' lang='en'>
                       <Link
                         to={`/products/${product.id}`}
                         onClick={closeCart}
-                        className='rounded-sm transition-colors hover:text-accent-text'
+                        className='inline-flex min-h-11 items-center rounded-sm transition-colors hover:text-accent-text'
                       >
                         {product.title}
                       </Link>
@@ -181,7 +181,9 @@ function CartDrawerDialog() {
                 {items.map(({ product, quantity }) => (
                   <li key={product.id} className='flex items-start justify-between gap-3 p-3'>
                     <div className='min-w-0'>
-                      <p className='text-sm font-medium text-foreground'>{product.title}</p>
+                      <p className='text-sm font-medium text-foreground' lang='en'>
+                        {product.title}
+                      </p>
                       <p className='mt-0.5 text-xs text-muted'>
                         {quantity} × {formatPrice(product.price)}
                       </p>

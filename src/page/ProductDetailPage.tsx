@@ -75,17 +75,21 @@ export default function ProductDetailPage() {
             <img
               src={product.image}
               alt={product.title}
+              lang='en'
               width={600}
               height={600}
               decoding='async'
-              className='h-full w-full object-contain'
+              className='aspect-square h-full w-full object-contain'
             />
           </div>
           <div>
             <p className='inline-flex rounded-full bg-accent-subtle px-3 py-1 text-xs font-medium text-accent-text'>
               {formatCategory(product.category)}
             </p>
-            <h1 className='mt-3 font-display text-3xl leading-tight font-bold text-foreground sm:text-4xl'>
+            <h1
+              lang='en'
+              className='mt-3 font-display text-3xl leading-tight font-bold text-foreground sm:text-4xl'
+            >
               {product.title}
             </h1>
             <div className='mt-4 flex flex-wrap items-center gap-4'>
@@ -103,7 +107,9 @@ export default function ProductDetailPage() {
             </div>
             <div className='mt-6 border-t border-border pt-6'>
               <h2 className='font-display text-lg font-semibold text-foreground'>Descripción</h2>
-              <p className='mt-2 leading-relaxed text-muted'>{product.description}</p>
+              <p className='mt-2 leading-relaxed text-muted' lang='en'>
+                {product.description}
+              </p>
             </div>
             <div className='mt-8 flex flex-wrap gap-3'>
               <Button onClick={() => addItem(product)}>

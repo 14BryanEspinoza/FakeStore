@@ -165,8 +165,11 @@ Los tokens viven en `src/styles/style.css` dentro de `@theme`, `@theme inline` y
   temas.
 - **Assets locales:** logo SVG, `public/favicon.svg` y `favicon.ico` de 32×32
   (~1.2 KB); el hero se resuelve con gradientes y patrón CSS, sin imágenes remotas.
-- **Accesibilidad base:** foco visible global, `prefers-reduced-motion` respetado y
-  objetivos táctiles de al menos 44 px.
+- **Accesibilidad:** landmarks (`header`, `nav`, `main`, `footer`), enlace «Saltar al
+  contenido principal», jerarquía de headings coherente, foco visible global, estados
+  hover/active/disabled, `prefers-reduced-motion` respetado, objetivos táctiles de al
+  menos 44 px y diálogos con foco atrapado, cierre con Escape y restauración de foco.
+  El smoke con Chromium headless verifica `axe-core` (WCAG A/AA) y el árbol AX.
 
 ## Calidad
 

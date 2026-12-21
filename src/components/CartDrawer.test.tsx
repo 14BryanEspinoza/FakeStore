@@ -74,8 +74,8 @@ describe('cart drawer', () => {
     renderApp('/');
 
     await screen.findByText('20 productos');
-    await user.click(screen.getByRole('button', { name: `Agregar ${FIRST_TITLE} al carrito` }));
-    await user.click(screen.getByRole('button', { name: `Agregar ${THIRD_TITLE} al carrito` }));
+    await user.click(screen.getByRole('button', { name: `Agregar al carrito: ${FIRST_TITLE}` }));
+    await user.click(screen.getByRole('button', { name: `Agregar al carrito: ${THIRD_TITLE}` }));
 
     const cartButton = await screen.findByRole('button', { name: 'Carrito: 2 productos' });
     await user.click(cartButton);
