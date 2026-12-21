@@ -11,7 +11,7 @@ interface ProductCardProps {
 }
 
 export const ProductCard = ({ product }: ProductCardProps) => {
-  const { addItem } = useCart();
+  const { addItem, buyNow } = useCart();
 
   return (
     <article className='flex h-full flex-col overflow-hidden rounded-card border border-border bg-surface shadow-card'>
@@ -49,21 +49,30 @@ export const ProductCard = ({ product }: ProductCardProps) => {
             {formatPrice(product.price)}
           </p>
         </div>
-        <div className='mt-auto flex flex-wrap gap-2 pt-1'>
+        <div className='mt-auto flex flex-col gap-2 pt-1'>
           <Button
-            className='flex-1'
             aria-label={`Agregar ${product.title} al carrito`}
             onClick={() => addItem(product)}
           >
             Agregar al carrito
           </Button>
-          <Link
-            to={`/products/${product.id}`}
-            aria-label={`Ver detalle de ${product.title}`}
-            className={buttonClasses('secondary', 'flex-1')}
-          >
-            Ver detalle
-          </Link>
+          <div className='flex flex-wrap gap-2'>
+            <Button
+              variant='secondary'
+              className='flex-1'
+              aria-label={`Comprar ${product.title} ahora`}
+              onClick={() => buyNow(product)}
+            >
+              Comprar ahora
+            </Button>
+            <Link
+              to={`/products/${product.id}`}
+              aria-label={`Ver detalle de ${product.title}`}
+              className={buttonClasses('secondary', 'flex-1')}
+            >
+              Ver detalle
+            </Link>
+          </div>
         </div>
       </div>
     </article>

@@ -14,7 +14,8 @@ const navItems = [
 export const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
-  const { itemCount } = useCart();
+  const { itemCount, openCart } = useCart();
+  const cartLabel = `Carrito: ${itemCount} ${itemCount === 1 ? 'producto' : 'productos'}`;
 
   useEffect(() => {
     if (!isMenuOpen) return;
@@ -64,13 +65,11 @@ export const Navbar = () => {
               <LuSearch aria-hidden='true' className='size-5' />
             </Link>
             <ThemeToggle />
-            <p className='inline-flex min-h-11 items-center gap-1.5 rounded-full px-2.5 text-sm font-medium text-foreground'>
+            <Button variant='cart' aria-label={cartLabel} aria-haspopup='dialog' onClick={openCart}>
               <LuShoppingCart aria-hidden='true' className='size-5' />
               <span aria-hidden='true'>{itemCount}</span>
-              <span className='sr-only'>
-                {`Carrito: ${itemCount} ${itemCount === 1 ? 'producto' : 'productos'}`}
-              </span>
-            </p>
+              <span className='sr-only'>{cartLabel}</span>
+            </Button>
             <Button
               variant='icon'
               aria-label='Abrir perfil'

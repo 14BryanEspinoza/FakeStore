@@ -48,13 +48,15 @@ pnpm dev
 ```text
 src/
   assets/       Logo SVG y fuente Electrolize auto-hospedada (OFL)
-  components/   Componentes reutilizables (Button, CustomLink, ProductCard,
+  components/   Componentes reutilizables (Button, CustomLink, ProductCard, CartDrawer,
                 Profile, ScrollManager, ThemeToggle)
-  context/      Estado compartido del carrito (CartProvider)
-  hooks/        Hooks de estado y datos (theme, filtros, productos, categorías, carrito)
+  context/      Estado compartido del carrito (CartProvider, cartReducer y contexto)
+  hooks/        Hooks de estado y datos (theme, filtros, productos, categorías, carrito,
+                perfil, diálogo)
   layouts/      Secciones de la interfaz (navbar, hero, búsqueda, categorías, catálogo)
   lib/          Esquemas Zod, formateadores, búsqueda, filtros de URL, contacto,
-                carrito, debounce y utilidades (fixtures reales en lib/__fixtures__/)
+                carrito, perfil, persistencia (storage, cartStorage, profileStorage),
+                debounce y utilidades (fixtures reales en lib/__fixtures__/)
   page/         Páginas de la aplicación (inicio, productos, detalle, contacto, 404)
   services/     Cliente HTTP de la API y errores tipados
   styles/       Tokens de diseño y estilos globales
@@ -79,17 +81,23 @@ src/
   solicitudes concurrentes al mismo recurso se deduplican.
 - **Hooks:** `useProducts`, `useProduct(id)` y `useCategories` derivan de
   `useAsyncData` y exponen los estados `idle`, `loading`, `success` y `error`, con
-  cancelación al desmontar y una función `retry`.
+  cancelación al desmontar y una función `retry`; `useCart` y `useProfile` consumen el
+  estado persistido y `useDialog` gestiona foco, Escape y scroll de modales.
 - **Helpers puros:** formato de precio en USD, rating y categorías en español;
-  búsqueda normalizada sin acentos; filtro por categoría; totales de carrito
-  calculados en centavos; y `debounce` cancelable.
+  búsqueda normalizada sin acentos; filtro por categoría; carrito (`addProductToCart`,
+  `setCartItemQuantity`, `removeProductFromCart`, `getCartItemCount`,
+  `getCartTotal`) con cantidades acotadas entre 1 y 99 y totales calculados en
+  centavos; perfil (`profileSchema`, `validateProfile`, `DEFAULT_PROFILE`,
+  `getProfileInitials`); persistencia tolerante a storage corrupto o no disponible; y
+  `debounce` cancelable.
 - **Tests:** Vitest con dos proyectos: `unit` en Node cubre esquemas, errores,
   cliente HTTP (cache, deduplicación, reintentos, timeout y cancelación), filtros de
-  URL, contacto, helpers, búsqueda, carrito y debounce; `dom` con `happy-dom`,
-  Testing Library y `jest-dom` cubre catálogo, navegación, detalle, carrito y
-  formulario de contacto con `fetch` mockeado desde fixtures reales de FakeStore API.
+  URL, contacto, helpers, búsqueda, carrito (reducer y storage), perfil (validación y
+  storage) y debounce; `dom` con `happy-dom`, Testing Library y `jest-dom` cubre
+  catálogo, navegación, detalle, drawer de carrito con checkout simulado y perfil,
+  con `fetch` mockeado desde fixtures reales de FakeStore API.
 
-## Catálogo, rutas y contacto
+## Catálogo, carrito, perfil y contacto
 
 - **Rutas:** `/` (inicio y catálogo), `/products` (listado), `/products/:id`
   (detalle), `/contact` (contacto) y `*` (404). La navegación usa `NavLink` con estado
@@ -107,10 +115,29 @@ src/
   explícitas, categoría traducida, rating, precio formateado y acciones reales (ver
   detalle y agregar al carrito). El detalle muestra descripción completa, precio,
   rating, imagen y un estado 404 para ids inválidos o inexistentes.
-- **Carrito base:** `CartProvider` mantiene el carrito en memoria, incrementa
-  cantidades, muestra el contador en la barra de navegación y anuncia cada alta con
-  `aria-live`. Persistencia, drawer, cantidades editables y checkout simulado se
-  completan en la Fase 4.
+- **Carrito:** `CartProvider` mantiene `items`, `itemCount`, `total`, `isOpen` y las
+  acciones `addItem`, `incrementItem`, `decrementItem`, `removeItem`, `clearCart`,
+  `checkout`, `buyNow`, `openCart` y `closeCart`, respaldadas por el reducer puro de
+  `src/context/cartReducer.ts`. Las cantidades se limitan entre 1 y 99, el total se
+  calcula en centavos y cada cambio se anuncia por `aria-live`. “Agregar al carrito”
+  suma y anuncia; “Comprar ahora” suma y abre el drawer. El contador del icono es un
+  botón accesible (`Carrito: N producto(s)`) que abre el carrito.
+- **Drawer y compra simulada:** `CartDrawer` se monta en un portal con
+  `role="dialog"`, `aria-modal`, foco atrapado, cierre con Escape/backdrop,
+  restauración de foco y bloqueo de scroll (`useDialog`). Permite ajustar cantidades,
+  quitar líneas, vaciar, revisar el resumen y confirmar una compra simulada sin cobro
+  real; al confirmar se vacían carrito y storage y se muestra el resumen. Vacío
+  muestra “Tu carrito está vacío” con enlace al catálogo.
+- **Persistencia local:** carrito en `localStorage` bajo `fakestore:cart` y perfil
+  bajo `fakestore:profile`, validados con Zod al leer (`cartStorage`,
+  `profileStorage`). Datos corruptos, formas inválidas o storage no disponible
+  degradan a carrito vacío o perfil por defecto; los cambios se sincronizan entre
+  pestañas con el evento `storage`.
+- **Perfil editable:** `Profile` usa `useProfile` (nombre, email, ubicación y
+  teléfono) con `profileSchema`/`validateProfile`, modal accesible (`role="dialog"`,
+  `aria-modal`, Escape/backdrop, focus trap y foco inicial en el primer campo),
+  errores por campo (`aria-invalid`, `aria-describedby`), resumen `role="alert"`,
+  confirmación `role="status"`, iniciales derivadas del nombre y persistencia local.
 - **Contacto:** formulario con nombre, correo y mensaje validados con Zod en cliente,
   errores asociados por campo (`aria-invalid`, `aria-describedby`), resumen de errores
   y confirmación de éxito; esta demo no envía datos a un servidor.

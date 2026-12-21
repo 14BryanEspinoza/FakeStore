@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import productFixture from './__fixtures__/product.json';
-import { addProductToCart, getCartItemCount, getCartTotal } from './cart';
+import {
+  addProductToCart,
+  CART_MAX_QUANTITY,
+  getCartItemCount,
+  getCartTotal,
+  removeProductFromCart,
+  setCartItemQuantity,
+} from './cart';
 import { productSchema, type CartItem } from './schemas';
 
 const product = productSchema.parse(productFixture);
@@ -45,5 +52,38 @@ describe('cart helpers', () => {
 
     expect(getCartItemCount(items)).toBe(3);
     expect(getCartTotal(items)).toBe(59.97);
+  });
+
+  it('clamps quantities between 1 and the maximum when setting them', () => {
+    const items: CartItem[] = [{ product, quantity: 2 }];
+
+    expect(setCartItemQuantity(items, product.id, 0)).toEqual([{ product, quantity: 1 }]);
+    expect(setCartItemQuantity(items, product.id, -5)).toEqual([{ product, quantity: 1 }]);
+    expect(setCartItemQuantity(items, product.id, 3.9)).toEqual([{ product, quantity: 3 }]);
+    expect(setCartItemQuantity(items, product.id, 500)).toEqual([
+      { product, quantity: CART_MAX_QUANTITY },
+    ]);
+    expect(setCartItemQuantity(items, 999, 4)).toEqual(items);
+    expect(items).toEqual([{ product, quantity: 2 }]);
+  });
+
+  it('caps additions at the maximum quantity', () => {
+    const items: CartItem[] = [{ product, quantity: CART_MAX_QUANTITY }];
+
+    expect(addProductToCart(items, product)).toEqual([{ product, quantity: CART_MAX_QUANTITY }]);
+  });
+
+  it('removes products by id without mutating the input', () => {
+    const otherProduct = productSchema.parse({ ...productFixture, id: 2 });
+    const items: CartItem[] = [
+      { product, quantity: 1 },
+      { product: otherProduct, quantity: 3 },
+    ];
+
+    expect(removeProductFromCart(items, product.id)).toEqual([
+      { product: otherProduct, quantity: 3 },
+    ]);
+    expect(removeProductFromCart(items, 999)).toEqual(items);
+    expect(items).toHaveLength(2);
   });
 });

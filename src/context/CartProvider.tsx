@@ -1,23 +1,12 @@
-import { useCallback, useMemo, useReducer, type ReactNode } from 'react';
-import { addProductToCart, getCartItemCount } from '../lib/cart';
-import type { CartItem, Product } from '../lib/schemas';
+import { useCallback, useEffect, useMemo, useReducer, useState, type ReactNode } from 'react';
+import { getCartItemCount, getCartTotal } from '../lib/cart';
+import { CART_STORAGE_KEY, readStoredCart, writeStoredCart } from '../lib/cartStorage';
+import type { Product } from '../lib/schemas';
 import { CartContext } from './cart';
+import { cartReducer, type CartState } from './cartReducer';
 
-interface CartState {
-  items: CartItem[];
-  lastAdded: { title: string; totalCount: number } | null;
-}
-
-type CartAction = { type: 'add'; product: Product };
-
-function cartReducer(state: CartState, action: CartAction): CartState {
-  if (action.type !== 'add') return state;
-
-  const items = addProductToCart(state.items, action.product);
-  return {
-    items,
-    lastAdded: { title: action.product.title, totalCount: getCartItemCount(items) },
-  };
+function createInitialCartState(): CartState {
+  return { items: readStoredCart(), announcement: '' };
 }
 
 interface CartProviderProps {
@@ -25,30 +14,97 @@ interface CartProviderProps {
 }
 
 export function CartProvider({ children }: CartProviderProps) {
-  const [state, dispatch] = useReducer(cartReducer, { items: [], lastAdded: null });
+  const [state, dispatch] = useReducer(cartReducer, undefined, createInitialCartState);
+  const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    writeStoredCart(state.items);
+  }, [state.items]);
+
+  useEffect(() => {
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === CART_STORAGE_KEY) {
+        dispatch({ type: 'hydrate', items: readStoredCart() });
+      }
+    };
+
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
 
   const addItem = useCallback((product: Product) => {
     dispatch({ type: 'add', product });
   }, []);
 
+  const incrementItem = useCallback((productId: number) => {
+    dispatch({ type: 'increment', productId });
+  }, []);
+
+  const decrementItem = useCallback((productId: number) => {
+    dispatch({ type: 'decrement', productId });
+  }, []);
+
+  const removeItem = useCallback((productId: number) => {
+    dispatch({ type: 'remove', productId });
+  }, []);
+
+  const clearCart = useCallback(() => {
+    dispatch({ type: 'clear' });
+  }, []);
+
+  const checkout = useCallback((total: number) => {
+    dispatch({ type: 'checkout', total });
+  }, []);
+
+  const buyNow = useCallback((product: Product) => {
+    dispatch({ type: 'add', product });
+    setIsOpen(true);
+  }, []);
+
+  const openCart = useCallback(() => setIsOpen(true), []);
+  const closeCart = useCallback(() => setIsOpen(false), []);
+
   const itemCount = getCartItemCount(state.items);
+  const total = getCartTotal(state.items);
 
   const value = useMemo(
-    () => ({ items: state.items, itemCount, addItem }),
-    [state.items, itemCount, addItem]
+    () => ({
+      items: state.items,
+      itemCount,
+      total,
+      isOpen,
+      addItem,
+      incrementItem,
+      decrementItem,
+      removeItem,
+      clearCart,
+      checkout,
+      buyNow,
+      openCart,
+      closeCart,
+    }),
+    [
+      state.items,
+      itemCount,
+      total,
+      isOpen,
+      addItem,
+      incrementItem,
+      decrementItem,
+      removeItem,
+      clearCart,
+      checkout,
+      buyNow,
+      openCart,
+      closeCart,
+    ]
   );
-
-  const announcement = state.lastAdded
-    ? `${state.lastAdded.title} agregado al carrito. Tienes ${state.lastAdded.totalCount} ${
-        state.lastAdded.totalCount === 1 ? 'producto' : 'productos'
-      } en el carrito.`
-    : '';
 
   return (
     <CartContext.Provider value={value}>
       {children}
       <p className='sr-only' role='status' aria-live='polite' aria-atomic='true'>
-        {announcement}
+        {state.announcement}
       </p>
     </CartContext.Provider>
   );
