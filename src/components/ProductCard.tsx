@@ -19,23 +19,24 @@ export const ProductCard = ({ product }: ProductCardProps) => {
         <img
           src={product.image}
           alt={product.title}
+          lang='en'
           loading='lazy'
           decoding='async'
           width={400}
           height={400}
-          className='h-full w-full object-contain'
+          className='aspect-square h-full w-full object-contain'
         />
-        <span className='absolute top-3 right-3 max-w-[70%] truncate rounded-full bg-background/90 px-3 py-1 text-xs font-medium text-foreground'>
+        <span className='absolute top-3 right-3 max-w-[70%] truncate rounded-full bg-background px-3 py-1 text-xs font-medium text-foreground'>
           {formatCategory(product.category)}
         </span>
       </div>
       <div className='flex flex-1 flex-col gap-3 p-5'>
-        <h3 className='line-clamp-2 text-sm font-semibold text-foreground'>
+        <h3 className='text-sm font-semibold text-foreground' lang='en'>
           <Link
             to={`/products/${product.id}`}
-            className='rounded-sm transition-colors hover:text-accent-text'
+            className='flex min-h-11 items-center rounded-sm transition-colors hover:text-accent-text'
           >
-            {product.title}
+            <span className='line-clamp-2'>{product.title}</span>
           </Link>
         </h3>
         <div className='flex items-center justify-between gap-2 text-sm'>
@@ -51,7 +52,7 @@ export const ProductCard = ({ product }: ProductCardProps) => {
         </div>
         <div className='mt-auto flex flex-col gap-2 pt-1'>
           <Button
-            aria-label={`Agregar ${product.title} al carrito`}
+            aria-label={`Agregar al carrito: ${product.title}`}
             onClick={() => addItem(product)}
           >
             Agregar al carrito
@@ -60,7 +61,7 @@ export const ProductCard = ({ product }: ProductCardProps) => {
             <Button
               variant='secondary'
               className='flex-1'
-              aria-label={`Comprar ${product.title} ahora`}
+              aria-label={`Comprar ahora: ${product.title}`}
               onClick={() => buyNow(product)}
             >
               Comprar ahora

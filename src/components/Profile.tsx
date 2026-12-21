@@ -15,17 +15,21 @@ import { Button } from './Button';
 
 interface ProfileProps {
   onClose: () => void;
+  returnFocusTo?: () => HTMLElement | null;
 }
 
 const fieldClasses =
   'mt-1.5 min-h-11 w-full rounded-field border border-border-strong bg-surface px-4 py-2 text-sm text-foreground placeholder:text-muted';
 
-export const Profile = ({ onClose }: ProfileProps) => {
-  return createPortal(<ProfileDialog onClose={onClose} />, document.body);
+export const Profile = ({ onClose, returnFocusTo }: ProfileProps) => {
+  return createPortal(
+    <ProfileDialog onClose={onClose} returnFocusTo={returnFocusTo} />,
+    document.body
+  );
 };
 
-function ProfileDialog({ onClose }: ProfileProps) {
-  const dialogRef = useDialog<HTMLDivElement>(onClose);
+function ProfileDialog({ onClose, returnFocusTo }: ProfileProps) {
+  const dialogRef = useDialog<HTMLDivElement>(onClose, returnFocusTo);
   const { profile, saveProfile } = useProfile();
   const [isEditing, setIsEditing] = useState(false);
   const [values, setValues] = useState<ProfileData>(profile);

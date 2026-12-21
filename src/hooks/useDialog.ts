@@ -15,13 +15,18 @@ export function getFocusableElements(container: HTMLElement): HTMLElement[] {
   );
 }
 
-export function useDialog<T extends HTMLElement>(onClose: () => void) {
+export function useDialog<T extends HTMLElement>(
+  onClose: () => void,
+  getReturnFocus?: () => HTMLElement | null
+) {
   const containerRef = useRef<T>(null);
   const onCloseRef = useRef(onClose);
+  const getReturnFocusRef = useRef(getReturnFocus);
 
   useEffect(() => {
     onCloseRef.current = onClose;
-  }, [onClose]);
+    getReturnFocusRef.current = getReturnFocus;
+  }, [onClose, getReturnFocus]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -79,7 +84,8 @@ export function useDialog<T extends HTMLElement>(onClose: () => void) {
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = previousOverflow;
-      previouslyFocused?.focus();
+      const returnTarget = getReturnFocusRef.current?.();
+      (returnTarget ?? previouslyFocused)?.focus();
     };
   }, []);
 

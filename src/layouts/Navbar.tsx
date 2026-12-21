@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { LuMenu, LuSearch, LuShoppingCart, LuUser, LuX } from 'react-icons/lu';
 import { Link } from 'react-router-dom';
 import Logo from '../assets/logo.svg';
@@ -16,19 +16,42 @@ export const Navbar = () => {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const { itemCount, openCart } = useCart();
   const cartLabel = `Carrito: ${itemCount} ${itemCount === 1 ? 'producto' : 'productos'}`;
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const profileTriggerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!isMenuOpen) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setIsMenuOpen(false);
+      if (event.key !== 'Escape') return;
+
+      setIsMenuOpen(false);
+      menuButtonRef.current?.focus();
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isMenuOpen]);
 
-  const closeMenu = () => setIsMenuOpen(false);
+  const closeMenu = useCallback(() => setIsMenuOpen(false), []);
+
+  const handleCartOpen = () => {
+    closeMenu();
+    openCart();
+  };
+
+  const handleProfileClose = useCallback(() => setIsProfileOpen(false), []);
+
+  const handleProfileReturnFocus = useCallback(() => {
+    const trigger = profileTriggerRef.current;
+    if (trigger instanceof HTMLElement && trigger.isConnected) return trigger;
+    return menuButtonRef.current;
+  }, []);
+
+  const openProfileFrom = (trigger: HTMLElement) => {
+    profileTriggerRef.current = trigger;
+    setIsProfileOpen(true);
+  };
 
   return (
     <>
@@ -39,11 +62,12 @@ export const Navbar = () => {
         >
           <Link
             to='/'
+            aria-label='FakeStore — ir al inicio'
             onClick={closeMenu}
             className='inline-flex min-h-11 items-center gap-2 rounded-full font-display text-lg font-bold tracking-wide text-foreground'
           >
             <img src={Logo} alt='' width={36} height={36} className='size-9' aria-hidden='true' />
-            <span>FakeStore</span>
+            <span className='hidden min-[360px]:inline'>FakeStore</span>
           </Link>
 
           <ul className='hidden items-center gap-1 md:flex'>
@@ -60,12 +84,17 @@ export const Navbar = () => {
             <Link
               to='/#search'
               aria-label='Ir a la búsqueda'
-              className='hidden size-11 items-center justify-center rounded-full border border-border bg-surface text-foreground transition-colors hover:bg-surface-muted md:inline-flex'
+              className='hidden size-11 items-center justify-center rounded-full border border-border-strong bg-surface text-foreground transition-colors hover:bg-surface-muted active:bg-surface-muted md:inline-flex'
             >
               <LuSearch aria-hidden='true' className='size-5' />
             </Link>
             <ThemeToggle />
-            <Button variant='cart' aria-label={cartLabel} aria-haspopup='dialog' onClick={openCart}>
+            <Button
+              variant='cart'
+              aria-label={cartLabel}
+              aria-haspopup='dialog'
+              onClick={handleCartOpen}
+            >
               <LuShoppingCart aria-hidden='true' className='size-5' />
               <span aria-hidden='true'>{itemCount}</span>
               <span className='sr-only'>{cartLabel}</span>
@@ -75,11 +104,12 @@ export const Navbar = () => {
               aria-label='Abrir perfil'
               title='Perfil'
               className='max-md:hidden'
-              onClick={() => setIsProfileOpen(true)}
+              onClick={(event) => openProfileFrom(event.currentTarget)}
             >
               <LuUser aria-hidden='true' className='size-5' />
             </Button>
             <Button
+              ref={menuButtonRef}
               variant='icon'
               aria-label={isMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
               aria-expanded={isMenuOpen}
@@ -116,14 +146,15 @@ export const Navbar = () => {
               <Link
                 to='/#search'
                 onClick={closeMenu}
-                className='inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium text-muted transition-colors hover:bg-surface-muted hover:text-foreground'
+                className='inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium text-muted transition-colors hover:bg-surface-muted hover:text-foreground active:bg-surface-muted'
               >
                 Buscar
               </Link>
               <Button
                 variant='ghost'
                 className='justify-start'
-                onClick={() => {
+                onClick={(event) => {
+                  profileTriggerRef.current = event.currentTarget;
                   closeMenu();
                   setIsProfileOpen(true);
                 }}
@@ -136,7 +167,9 @@ export const Navbar = () => {
         ) : null}
       </header>
 
-      {isProfileOpen ? <Profile onClose={() => setIsProfileOpen(false)} /> : null}
+      {isProfileOpen ? (
+        <Profile onClose={handleProfileClose} returnFocusTo={handleProfileReturnFocus} />
+      ) : null}
     </>
   );
 };
