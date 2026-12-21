@@ -10,7 +10,7 @@ Tienda virtual de práctica construida con React 19, Vite, TypeScript y Tailwind
 
 - React 19 + React Router 7
 - Vite 7 + TypeScript (strict)
-- Tailwind CSS v4
+- Tailwind CSS v4 con tokens de diseño
 - pnpm
 
 ## Requisitos
@@ -43,12 +43,41 @@ pnpm dev
 
 ```text
 src/
-  components/   Componentes reutilizables
-  layouts/      Secciones de la interfaz (navbar, búsqueda, categorías, productos)
+  assets/       Logo SVG y fuente Electrolize auto-hospedada (OFL)
+  components/   Componentes reutilizables (Button, CustomLink, Profile, ThemeToggle)
+  hooks/        Hooks de estado (useTheme)
+  layouts/      Secciones de la interfaz (navbar, hero, búsqueda, categorías, productos)
+  lib/          Utilidades sin dependencias de React (theme)
   page/         Páginas de la aplicación
   services/     Cliente de la API
-  styles/       Estilos globales y Tailwind
+  styles/       Tokens de diseño y estilos globales
 ```
+
+## Sistema de diseño
+
+Los tokens viven en `src/styles/style.css` dentro de `@theme`, `@theme inline` y
+`:root`.
+
+- **Superficies y texto:** `background`, `surface`, `surface-muted`, `foreground`,
+  `muted`, `border`, `border-strong`.
+- **Marca y estado:** paleta `brand-50` a `brand-950`; tokens semánticos `accent`,
+  `accent-hover`, `accent-foreground`, `accent-subtle`, `accent-text`, `danger`,
+  `overlay` y `focus`.
+- **Radios y sombras:** `rounded-card`, `rounded-field`, `shadow-card`,
+  `shadow-header`.
+- **Tipografía:** `font-sans` usa la pila del sistema y `font-display` usa
+  `Electrolize` (WOFF2 local de 17 KB, licencia SIL OFL 1.1 en
+  `src/assets/fonts/Electrolize-OFL.txt`). Sin solicitudes a Google Fonts.
+- **Tema:** claro por defecto. `ThemeToggle` alterna claro/oscuro, lo aplica con
+  `data-theme` en `<html>`, declara `color-scheme` y lo persiste en
+  `localStorage` bajo la clave `fakestore:theme`. Un script mínimo en `index.html`
+  aplica el tema guardado antes del primer pintado. Los pares de color principales
+  cumplen contraste WCAG AA (4.5:1 para texto y 3:1 para controles y foco) en ambos
+  temas.
+- **Assets locales:** logo SVG, `public/favicon.svg` y `favicon.ico` de 32×32
+  (~1.2 KB); el hero se resuelve con gradientes y patrón CSS, sin imágenes remotas.
+- **Accesibilidad base:** foco visible global, `prefers-reduced-motion` respetado y
+  objetivos táctiles de al menos 44 px.
 
 ## Calidad
 

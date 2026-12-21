@@ -1,47 +1,57 @@
-// Import For React
-import { Component, type ErrorInfo } from 'react';
+import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { Button } from './components';
 
-// Interface Error Boundary State
+interface ErrorBoundaryProps {
+  children: ReactNode;
+}
+
 interface ErrorBoundaryState {
   hasError: boolean;
 }
 
-// Interface Error Props
-interface ErrorProps {
-  children: React.ReactNode;
-}
+class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
+  state: ErrorBoundaryState = { hasError: false };
 
-// Class ErrorBoundary
-class ErrorBoundary extends Component<ErrorProps, ErrorBoundaryState> {
-  // Constructor
-  constructor(props: ErrorProps) {
-    super(props);
-    this.state = { hasError: false };
-  }
-
-  // Get Derived State From Error
-  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
-    console.log('Derived Error: ', error);
+  static getDerivedStateFromError(): ErrorBoundaryState {
     return { hasError: true };
   }
 
-  // Did Catch Error
   componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
-    console.log('Error: ', error);
-    console.log('ErrorInfo: ', errorInfo);
+    console.error('Unhandled application error', error, errorInfo);
   }
 
-  // Render
+  handleRetry = (): void => {
+    this.setState({ hasError: false });
+  };
+
   render() {
-    // If Has Error
     if (this.state.hasError) {
-      return <h2>Algo Salio Mal</h2>;
+      return (
+        <main className='grid min-h-dvh place-items-center bg-background px-4'>
+          <section
+            role='alert'
+            aria-labelledby='error-title'
+            className='w-full max-w-md rounded-card border border-border bg-surface p-6 text-center shadow-card'
+          >
+            <h1 id='error-title' className='font-display text-2xl font-bold text-foreground'>
+              Algo salió mal
+            </h1>
+            <p className='mt-2 text-sm text-muted'>
+              Ocurrió un error inesperado al mostrar la aplicación.
+            </p>
+            <div className='mt-6 flex flex-wrap justify-center gap-3'>
+              <Button onClick={this.handleRetry}>Reintentar</Button>
+              <Button variant='secondary' onClick={() => window.location.reload()}>
+                Recargar página
+              </Button>
+            </div>
+          </section>
+        </main>
+      );
     }
 
-    // Return Children
     return this.props.children;
   }
 }
 
-// Export ErrorBoundary
 export default ErrorBoundary;

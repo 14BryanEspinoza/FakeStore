@@ -1,57 +1,134 @@
-// Import For React
-import { useState } from 'react';
-// Import Component
-import { Button, CustomLink, Profile } from '../components';
-// Import React Icons
-import { IoSearchOutline } from 'react-icons/io5';
-import { LuShoppingCart } from 'react-icons/lu';
-// Import Assets
-import Logo from '../assets/logo.ico';
+import { useEffect, useState } from 'react';
+import { LuMenu, LuSearch, LuUser, LuX } from 'react-icons/lu';
+import { Link } from 'react-router-dom';
+import Logo from '../assets/logo.svg';
+import { Button, CustomLink, Profile, ThemeToggle } from '../components';
 
-// Layout Navbar
+const navItems = [
+  { to: '/', label: 'Inicio', end: true },
+  { to: '/products', label: 'Productos', end: false },
+  { to: '/contact', label: 'Contacto', end: false },
+];
+
 export const Navbar = () => {
-  // State
-  const [openModal, setOpenModal] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
 
-  // Handle Event Modal
-  const handleModal = () => {
-    setOpenModal(!openModal);
-  };
+  useEffect(() => {
+    if (!isMenuOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsMenuOpen(false);
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isMenuOpen]);
+
+  const closeMenu = () => setIsMenuOpen(false);
 
   return (
-    <div className='fixed z-20 w-full'>
-      {/* Navbar */}
-      <nav className='top-0 z-10 mx-auto flex w-4/5 items-center justify-between rounded-b-xl bg-white px-8 py-4 shadow-lg'>
-        {/* Logo */}
-        <div className='flex size-8 items-center gap-4'>
-          <img src={Logo} alt='Logo de la App' />
-          <span className='font-bold'>FakeStore</span>
-        </div>
-        {/* Links */}
-        <ul className='flex items-center gap-4'>
-          <CustomLink ruta='home'>Home</CustomLink>
-          <CustomLink ruta='products'>Products</CustomLink>
-          <CustomLink ruta='contact'>Contact</CustomLink>
-        </ul>
-        {/* Functions */}
-        <div className='flex items-center gap-4'>
-          <a href='#search' className='rounded-3xl border border-gray-300 p-2'>
-            <IoSearchOutline />
-          </a>
-          <a href='#shopping' className='rounded-3xl border border-gray-300 p-2'>
-            <LuShoppingCart />
-          </a>
-          <Button onClick={handleModal}>
-            <img
-              src='https://avatars.githubusercontent.com/u/176938854?v=4'
-              alt='imagen profile'
-              className='size-8 rounded-full'
-            />
-          </Button>
-        </div>
-        {/* Modal Profile */}
-        {openModal ? <Profile clickModal={handleModal} /> : ' '}
-      </nav>
-    </div>
+    <>
+      <header className='sticky top-0 z-40 border-b border-border bg-surface/90 shadow-header backdrop-blur'>
+        <nav
+          aria-label='Navegación principal'
+          className='mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6'
+        >
+          <Link
+            to='/'
+            onClick={closeMenu}
+            className='inline-flex min-h-11 items-center gap-2 rounded-full font-display text-lg font-bold tracking-wide text-foreground'
+          >
+            <img src={Logo} alt='' width={36} height={36} className='size-9' aria-hidden='true' />
+            <span>FakeStore</span>
+          </Link>
+
+          <ul className='hidden items-center gap-1 md:flex'>
+            {navItems.map((item) => (
+              <li key={item.to}>
+                <CustomLink to={item.to} end={item.end}>
+                  {item.label}
+                </CustomLink>
+              </li>
+            ))}
+          </ul>
+
+          <div className='flex items-center gap-1'>
+            <a
+              href='#search'
+              aria-label='Ir a la búsqueda'
+              className='hidden size-11 items-center justify-center rounded-full border border-border bg-surface text-foreground transition-colors hover:bg-surface-muted md:inline-flex'
+            >
+              <LuSearch aria-hidden='true' className='size-5' />
+            </a>
+            <ThemeToggle />
+            <Button
+              variant='icon'
+              aria-label='Abrir perfil'
+              title='Perfil'
+              className='max-md:hidden'
+              onClick={() => setIsProfileOpen(true)}
+            >
+              <LuUser aria-hidden='true' className='size-5' />
+            </Button>
+            <Button
+              variant='icon'
+              aria-label={isMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
+              aria-expanded={isMenuOpen}
+              aria-controls='mobile-menu'
+              className='md:hidden'
+              onClick={() => setIsMenuOpen((open) => !open)}
+            >
+              {isMenuOpen ? (
+                <LuX aria-hidden='true' className='size-5' />
+              ) : (
+                <LuMenu aria-hidden='true' className='size-5' />
+              )}
+            </Button>
+          </div>
+        </nav>
+
+        {isMenuOpen ? (
+          <div id='mobile-menu' className='border-t border-border bg-surface md:hidden'>
+            <nav
+              aria-label='Navegación móvil'
+              className='mx-auto flex w-full max-w-6xl flex-col gap-1 px-4 py-4 sm:px-6'
+            >
+              {navItems.map((item) => (
+                <CustomLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  className='justify-start'
+                  onClick={closeMenu}
+                >
+                  {item.label}
+                </CustomLink>
+              ))}
+              <a
+                href='#search'
+                onClick={closeMenu}
+                className='inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium text-muted transition-colors hover:bg-surface-muted hover:text-foreground'
+              >
+                Buscar
+              </a>
+              <Button
+                variant='ghost'
+                className='justify-start'
+                onClick={() => {
+                  closeMenu();
+                  setIsProfileOpen(true);
+                }}
+              >
+                <LuUser aria-hidden='true' className='size-4' />
+                Mi perfil
+              </Button>
+            </nav>
+          </div>
+        ) : null}
+      </header>
+
+      {isProfileOpen ? <Profile onClose={() => setIsProfileOpen(false)} /> : null}
+    </>
   );
 };
