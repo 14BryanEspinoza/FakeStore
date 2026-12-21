@@ -8,7 +8,7 @@ import tseslint from 'typescript-eslint';
 import { globalIgnores } from 'eslint/config';
 
 export default tseslint.config([
-  globalIgnores(['dist', 'node_modules', '.lighthouse', 'odd']),
+  globalIgnores(['dist', 'node_modules', '.lighthouse', 'coverage', 'odd']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
