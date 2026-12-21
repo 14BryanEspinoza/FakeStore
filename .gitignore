@@ -22,3 +22,18 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# environment variables
+.env
+.env.*
+!.env.example
+
+# lighthouse reports
+.lighthouse/
+.lighthouseci/
+
+# test coverage
+coverage/
+
+# local task log
+odd/

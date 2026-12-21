@@ -1,5 +1,5 @@
 // API
-const API = "https://fakestoreapi.com/products";
+const API = 'https://fakestoreapi.com/products';
 
 // Interface Product
 export interface Product {
@@ -22,10 +22,9 @@ export async function fetchProducts(): Promise<Product[]> {
 
   // Error
   if (!res.ok) {
-    throw new Error("Network response was not ok");
+    throw new Error('Network response was not ok');
   }
 
   // Return
   return await res.json();
 }
-
