@@ -11,6 +11,8 @@ Tienda virtual de práctica construida con React 19, Vite, TypeScript y Tailwind
 - React 19 + React Router 7
 - Vite 7 + TypeScript (strict)
 - Tailwind CSS v4 con tokens de diseño
+- Zod 4 para validación en tiempo de ejecución
+- Vitest para tests unitarios en Node
 - pnpm
 
 ## Requisitos
@@ -37,6 +39,8 @@ pnpm dev
 | `pnpm lint:fix`     | Ejecuta ESLint y corrige lo auto-corregible    |
 | `pnpm format`       | Formatea con Prettier                          |
 | `pnpm format:check` | Verifica el formato sin modificar archivos     |
+| `pnpm test`         | Ejecuta los tests unitarios con Vitest         |
+| `pnpm test:watch`   | Ejecuta Vitest en modo observación             |
 | `pnpm commitlint`   | Valida mensajes de commit                      |
 
 ## Estructura
@@ -45,13 +49,40 @@ pnpm dev
 src/
   assets/       Logo SVG y fuente Electrolize auto-hospedada (OFL)
   components/   Componentes reutilizables (Button, CustomLink, Profile, ThemeToggle)
-  hooks/        Hooks de estado (useTheme)
+  hooks/        Hooks de estado y datos (theme, productos, categorías)
   layouts/      Secciones de la interfaz (navbar, hero, búsqueda, categorías, productos)
-  lib/          Utilidades sin dependencias de React (theme)
+  lib/          Esquemas Zod, formateadores, búsqueda, carrito, debounce y utilidades
+                (fixtures reales de FakeStore en lib/__fixtures__/)
   page/         Páginas de la aplicación
-  services/     Cliente de la API
+  services/     Cliente HTTP de la API y errores tipados
   styles/       Tokens de diseño y estilos globales
 ```
+
+## Datos y dominio
+
+- **Esquemas Zod:** `productSchema`, `productsSchema`, `categoriesSchema` y
+  `cartItemSchema` en `src/lib/schemas.ts`; los tipos `Product`, `Category` y
+  `CartItem` se derivan con `z.infer`.
+- **Cliente HTTP:** `src/services/api.ts` expone `createApiClient` y las funciones
+  `fetchProducts`, `fetchCategories`, `fetchProduct` y `fetchProductsByCategory`
+  contra `https://fakestoreapi.com`.
+- **Errores tipados:** `ApiError` clasifica `network`, `http`, `invalid-response`,
+  `aborted` y `not-found` con mensajes en español neutral. Una respuesta vacía en el
+  detalle de producto o un `404` se resuelven como `not-found`; una respuesta con
+  forma inválida se resuelve como `invalid-response`.
+- **Resiliencia:** cada solicitud usa `AbortController`, timeout de 10 s y un
+  reintento acotado con espera para errores de red y respuestas `408`, `425`, `429`
+  o `5xx`. Las respuestas exitosas se cachean en memoria por recurso y las
+  solicitudes concurrentes al mismo recurso se deduplican.
+- **Hooks:** `useProducts`, `useProduct(id)` y `useCategories` derivan de
+  `useAsyncData` y exponen los estados `idle`, `loading`, `success` y `error`, con
+  cancelación al desmontar y una función `retry`.
+- **Helpers puros:** formato de precio en USD, rating y categorías en español;
+  búsqueda normalizada sin acentos; filtro por categoría; totales de carrito
+  calculados en centavos; y `debounce` cancelable.
+- **Tests:** Vitest en entorno Node cubre esquemas, errores, cliente HTTP (cache,
+  deduplicación, reintentos, timeout y cancelación), helpers, búsqueda y debounce,
+  usando fixtures con respuestas reales de FakeStore API.
 
 ## Sistema de diseño
 
@@ -84,4 +115,5 @@ Los tokens viven en `src/styles/style.css` dentro de `@theme`, `@theme inline` y
 - Conventional Commits validados con commitlint y Husky.
 - Lint con ESLint (flat config) y `eslint-plugin-jsx-a11y`.
 - Formato con Prettier y ordenamiento de clases de Tailwind.
-- Integración continua en GitHub Actions.
+- Tests unitarios de dominio con Vitest en entorno Node.
+- Integración continua en GitHub Actions (check, lint, formato, tests y build).

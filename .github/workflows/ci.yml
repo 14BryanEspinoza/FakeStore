@@ -44,6 +44,9 @@ jobs:
       - name: Format check
         run: pnpm format:check
 
+      - name: Test
+        run: pnpm test
+
       - name: Lint commit messages
         # The local commit-msg hook cannot see merge commits, so the range is
         # verified here instead, where every commit that would reach main is
