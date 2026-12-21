@@ -176,7 +176,8 @@ function subscribe<T>(
 
 export function createApiClient(config: ApiClientConfig = {}): ApiClient {
   const baseUrl = (config.baseUrl ?? DEFAULT_API_BASE_URL).replace(/\/+$/, '');
-  const fetchImpl = config.fetchImpl ?? globalThis.fetch.bind(globalThis);
+  const fetchImpl: typeof fetch =
+    config.fetchImpl ?? ((input, init) => globalThis.fetch(input, init));
   const timeoutMs = config.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const retries = Math.max(0, Math.trunc(config.retries ?? DEFAULT_RETRIES));
   const retryDelayMs = Math.max(0, config.retryDelayMs ?? DEFAULT_RETRY_DELAY_MS);

@@ -1,38 +1,25 @@
-import { LuStar } from 'react-icons/lu';
-import { Button } from '../components';
+import { useMemo } from 'react';
+import { Button, ProductCard } from '../components';
 import { useProducts } from '../hooks';
-import { formatCategory, formatPrice, formatRating } from '../lib/formatters';
+import { useCatalogFilters } from '../hooks/useCatalogFilters';
+import { hasCatalogFilters } from '../lib/catalog';
+import { filterProducts } from '../lib/search';
+
+const SKELETON_ITEMS = [0, 1, 2, 3, 4, 5];
 
 export const Products = () => {
-  const { status, data: products, error } = useProducts();
+  const { status, data: products, error, retry } = useProducts();
+  const filters = useCatalogFilters();
+  const { query, category, clearFilters } = filters;
 
-  if (status === 'idle' || status === 'loading') {
-    return (
-      <section id='products' aria-labelledby='products-title' className='min-w-0 flex-1'>
-        <h2 id='products-title' className='font-display text-2xl font-semibold text-foreground'>
-          Productos
-        </h2>
-        <p role='status' className='mt-4 text-sm text-muted'>
-          Cargando productos…
-        </p>
-      </section>
-    );
-  }
+  const filteredProducts = useMemo(
+    () => (products ? filterProducts(products, { query, category }) : []),
+    [products, query, category]
+  );
 
-  if (status === 'error') {
-    return (
-      <section id='products' aria-labelledby='products-title' className='min-w-0 flex-1'>
-        <h2 id='products-title' className='font-display text-2xl font-semibold text-foreground'>
-          Productos
-        </h2>
-        <p role='alert' className='mt-4 text-sm text-danger'>
-          {error.message}
-        </p>
-      </section>
-    );
-  }
-
-  const resultLabel = products.length === 1 ? '1 producto' : `${products.length} productos`;
+  const hasFilters = hasCatalogFilters(filters);
+  const countLabel =
+    filteredProducts.length === 1 ? '1 producto' : `${filteredProducts.length} productos`;
 
   return (
     <section id='products' aria-labelledby='products-title' className='min-w-0 flex-1'>
@@ -40,57 +27,77 @@ export const Products = () => {
         <h2 id='products-title' className='font-display text-2xl font-semibold text-foreground'>
           Productos
         </h2>
-        <p className='text-sm text-muted'>{resultLabel}</p>
+        {status === 'success' ? (
+          <p role='status' aria-live='polite' className='text-sm text-muted'>
+            {countLabel}
+          </p>
+        ) : null}
       </div>
-      <ul className='mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3'>
-        {products.map((product) => (
-          <li
-            key={product.id}
-            className='flex flex-col overflow-hidden rounded-card border border-border bg-surface shadow-card'
+
+      {status === 'idle' || status === 'loading' ? (
+        <>
+          <p role='status' className='sr-only'>
+            Cargando productos…
+          </p>
+          <ul
+            aria-hidden='true'
+            className='mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3'
           >
-            <div className='relative flex aspect-square items-center justify-center bg-white p-6'>
-              <img
-                src={product.image}
-                alt={product.title}
-                loading='lazy'
-                decoding='async'
-                width={400}
-                height={400}
-                className='h-full w-full object-contain'
-              />
-              <span className='absolute top-3 right-3 max-w-[70%] truncate rounded-full bg-background/90 px-3 py-1 text-xs font-medium text-foreground'>
-                {formatCategory(product.category)}
-              </span>
-            </div>
-            <div className='flex flex-1 flex-col gap-3 p-5'>
-              <h3 className='line-clamp-2 text-sm font-semibold text-foreground'>
-                {product.title}
-              </h3>
-              <div className='flex items-center justify-between gap-2 text-sm'>
-                <p className='flex items-center gap-1 text-muted'>
-                  <LuStar aria-hidden='true' className='size-4 fill-current text-amber-500' />
-                  <span className='font-medium text-foreground'>
-                    {formatRating(product.rating.rate)}
-                  </span>
-                  <span>({product.rating.count})</span>
-                  <span className='sr-only'>de 5 estrellas</span>
-                </p>
-                <p className='font-display text-lg font-bold text-foreground'>
-                  {formatPrice(product.price)}
-                </p>
-              </div>
-              <div className='mt-auto flex flex-wrap gap-2 pt-1'>
-                <Button className='flex-1' onClick={() => {}}>
-                  Agregar al carrito
-                </Button>
-                <Button variant='secondary' className='flex-1' onClick={() => {}}>
-                  Comprar ahora
-                </Button>
-              </div>
-            </div>
-          </li>
-        ))}
-      </ul>
+            {SKELETON_ITEMS.map((item) => (
+              <li
+                key={item}
+                className='flex h-full flex-col overflow-hidden rounded-card border border-border bg-surface shadow-card'
+              >
+                <div className='aspect-square animate-pulse bg-surface-muted' />
+                <div className='flex flex-col gap-3 p-5'>
+                  <div className='h-4 w-4/5 animate-pulse rounded-full bg-surface-muted' />
+                  <div className='h-4 w-1/2 animate-pulse rounded-full bg-surface-muted' />
+                  <div className='h-11 w-full animate-pulse rounded-full bg-surface-muted' />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+
+      {status === 'error' ? (
+        <div className='mt-5 rounded-card border border-border bg-surface p-6 shadow-card'>
+          <p role='alert' className='text-sm text-danger'>
+            {error.message}
+          </p>
+          <Button variant='secondary' className='mt-4' onClick={retry}>
+            Reintentar
+          </Button>
+        </div>
+      ) : null}
+
+      {status === 'success' && filteredProducts.length === 0 ? (
+        <div className='mt-5 rounded-card border border-border bg-surface p-8 text-center shadow-card'>
+          <h3 className='font-display text-lg font-semibold text-foreground'>
+            No encontramos productos
+          </h3>
+          <p className='mt-2 text-sm text-muted'>
+            {hasFilters
+              ? 'Prueba con otra búsqueda o limpia los filtros para ver todo el catálogo.'
+              : 'No hay productos disponibles por el momento.'}
+          </p>
+          {hasFilters ? (
+            <Button variant='secondary' className='mt-4' onClick={clearFilters}>
+              Limpiar filtros
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+
+      {status === 'success' && filteredProducts.length > 0 ? (
+        <ul className='mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3'>
+          {filteredProducts.map((product) => (
+            <li key={product.id}>
+              <ProductCard product={product} />
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </section>
   );
 };
