@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { LuMenu, LuSearch, LuUser, LuX } from 'react-icons/lu';
+import { LuMenu, LuSearch, LuShoppingCart, LuUser, LuX } from 'react-icons/lu';
 import { Link } from 'react-router-dom';
 import Logo from '../assets/logo.svg';
 import { Button, CustomLink, Profile, ThemeToggle } from '../components';
+import { useCart } from '../hooks';
 
 const navItems = [
   { to: '/', label: 'Inicio', end: true },
@@ -13,6 +14,7 @@ const navItems = [
 export const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const { itemCount } = useCart();
 
   useEffect(() => {
     if (!isMenuOpen) return;
@@ -54,14 +56,21 @@ export const Navbar = () => {
           </ul>
 
           <div className='flex items-center gap-1'>
-            <a
-              href='#search'
+            <Link
+              to='/#search'
               aria-label='Ir a la búsqueda'
               className='hidden size-11 items-center justify-center rounded-full border border-border bg-surface text-foreground transition-colors hover:bg-surface-muted md:inline-flex'
             >
               <LuSearch aria-hidden='true' className='size-5' />
-            </a>
+            </Link>
             <ThemeToggle />
+            <p className='inline-flex min-h-11 items-center gap-1.5 rounded-full px-2.5 text-sm font-medium text-foreground'>
+              <LuShoppingCart aria-hidden='true' className='size-5' />
+              <span aria-hidden='true'>{itemCount}</span>
+              <span className='sr-only'>
+                {`Carrito: ${itemCount} ${itemCount === 1 ? 'producto' : 'productos'}`}
+              </span>
+            </p>
             <Button
               variant='icon'
               aria-label='Abrir perfil'
@@ -105,13 +114,13 @@ export const Navbar = () => {
                   {item.label}
                 </CustomLink>
               ))}
-              <a
-                href='#search'
+              <Link
+                to='/#search'
                 onClick={closeMenu}
                 className='inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium text-muted transition-colors hover:bg-surface-muted hover:text-foreground'
               >
                 Buscar
-              </a>
+              </Link>
               <Button
                 variant='ghost'
                 className='justify-start'

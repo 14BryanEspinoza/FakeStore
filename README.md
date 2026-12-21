@@ -12,7 +12,7 @@ Tienda virtual de práctica construida con React 19, Vite, TypeScript y Tailwind
 - Vite 7 + TypeScript (strict)
 - Tailwind CSS v4 con tokens de diseño
 - Zod 4 para validación en tiempo de ejecución
-- Vitest para tests unitarios en Node
+- Vitest + Testing Library (unitarios en Node y componentes en happy-dom)
 - pnpm
 
 ## Requisitos
@@ -48,14 +48,17 @@ pnpm dev
 ```text
 src/
   assets/       Logo SVG y fuente Electrolize auto-hospedada (OFL)
-  components/   Componentes reutilizables (Button, CustomLink, Profile, ThemeToggle)
-  hooks/        Hooks de estado y datos (theme, productos, categorías)
-  layouts/      Secciones de la interfaz (navbar, hero, búsqueda, categorías, productos)
-  lib/          Esquemas Zod, formateadores, búsqueda, carrito, debounce y utilidades
-                (fixtures reales de FakeStore en lib/__fixtures__/)
-  page/         Páginas de la aplicación
+  components/   Componentes reutilizables (Button, CustomLink, ProductCard,
+                Profile, ScrollManager, ThemeToggle)
+  context/      Estado compartido del carrito (CartProvider)
+  hooks/        Hooks de estado y datos (theme, filtros, productos, categorías, carrito)
+  layouts/      Secciones de la interfaz (navbar, hero, búsqueda, categorías, catálogo)
+  lib/          Esquemas Zod, formateadores, búsqueda, filtros de URL, contacto,
+                carrito, debounce y utilidades (fixtures reales en lib/__fixtures__/)
+  page/         Páginas de la aplicación (inicio, productos, detalle, contacto, 404)
   services/     Cliente HTTP de la API y errores tipados
   styles/       Tokens de diseño y estilos globales
+  test/         Helpers de tests (render con router, API mockeada con fixtures)
 ```
 
 ## Datos y dominio
@@ -80,9 +83,37 @@ src/
 - **Helpers puros:** formato de precio en USD, rating y categorías en español;
   búsqueda normalizada sin acentos; filtro por categoría; totales de carrito
   calculados en centavos; y `debounce` cancelable.
-- **Tests:** Vitest en entorno Node cubre esquemas, errores, cliente HTTP (cache,
-  deduplicación, reintentos, timeout y cancelación), helpers, búsqueda y debounce,
-  usando fixtures con respuestas reales de FakeStore API.
+- **Tests:** Vitest con dos proyectos: `unit` en Node cubre esquemas, errores,
+  cliente HTTP (cache, deduplicación, reintentos, timeout y cancelación), filtros de
+  URL, contacto, helpers, búsqueda, carrito y debounce; `dom` con `happy-dom`,
+  Testing Library y `jest-dom` cubre catálogo, navegación, detalle, carrito y
+  formulario de contacto con `fetch` mockeado desde fixtures reales de FakeStore API.
+
+## Catálogo, rutas y contacto
+
+- **Rutas:** `/` (inicio y catálogo), `/products` (listado), `/products/:id`
+  (detalle), `/contact` (contacto) y `*` (404). La navegación usa `NavLink` con estado
+  activo y `ScrollManager` restaura el scroll al cambiar de ruta o al navegar a un
+  ancla (`#search`, `#products`).
+- **Búsqueda y filtros en URL:** el buscador aplica `debounce` de 300 ms y guarda `?q=`;
+  las categorías guardan `?category=` y exponen `aria-pressed`; ambos filtros se
+  combinan y se limpian sin recargar. El input se sincroniza con la URL (atrás/adelante
+  y enlaces directos).
+- **Estados del catálogo:** skeletons de carga, mensaje vacío “No encontramos
+  productos” con limpieza de filtros, error con reintento y contador anunciado con
+  `aria-live`. La cancelación con `AbortController` y el estado derivado evitan
+  parpadeos bajo `StrictMode`.
+- **Cards y detalle:** cards responsive con imagen `loading="lazy"` de dimensiones
+  explícitas, categoría traducida, rating, precio formateado y acciones reales (ver
+  detalle y agregar al carrito). El detalle muestra descripción completa, precio,
+  rating, imagen y un estado 404 para ids inválidos o inexistentes.
+- **Carrito base:** `CartProvider` mantiene el carrito en memoria, incrementa
+  cantidades, muestra el contador en la barra de navegación y anuncia cada alta con
+  `aria-live`. Persistencia, drawer, cantidades editables y checkout simulado se
+  completan en la Fase 4.
+- **Contacto:** formulario con nombre, correo y mensaje validados con Zod en cliente,
+  errores asociados por campo (`aria-invalid`, `aria-describedby`), resumen de errores
+  y confirmación de éxito; esta demo no envía datos a un servidor.
 
 ## Sistema de diseño
 
@@ -115,5 +146,6 @@ Los tokens viven en `src/styles/style.css` dentro de `@theme`, `@theme inline` y
 - Conventional Commits validados con commitlint y Husky.
 - Lint con ESLint (flat config) y `eslint-plugin-jsx-a11y`.
 - Formato con Prettier y ordenamiento de clases de Tailwind.
-- Tests unitarios de dominio con Vitest en entorno Node.
+- Tests de dominio con Vitest en Node y de componentes con Testing Library en
+  happy-dom.
 - Integración continua en GitHub Actions (check, lint, formato, tests y build).
