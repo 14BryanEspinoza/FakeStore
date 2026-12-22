@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import categoriesFixture from '../lib/__fixtures__/categories.json';
 import productFixture from '../lib/__fixtures__/product.json';
 import productsFixture from '../lib/__fixtures__/products.json';
-import { createApiClient } from './api';
+import { createApiClient, normalizeApiBaseUrl } from './api';
 import { ApiError } from './errors';
 
 const BASE_URL = 'https://api.test';
@@ -191,6 +191,44 @@ describe('API client', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
+  it('retries retriable rate-limit responses and succeeds', async () => {
+    let calls = 0;
+    const fetchMock = createFetchMock(async () => {
+      calls += 1;
+      if (calls === 1) return jsonResponse({ message: 'too many requests' }, 429);
+      return jsonResponse(categoriesFixture);
+    });
+    const client = createApiClient({
+      baseUrl: BASE_URL,
+      fetchImpl: fetchMock,
+      retries: 1,
+      retryDelayMs: 0,
+    });
+
+    await expect(client.getCategories()).resolves.toEqual(categoriesFixture);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('aborts while waiting to retry a failed request', async () => {
+    const fetchMock = createFetchMock(async () => jsonResponse({ message: 'unavailable' }, 503));
+    const client = createApiClient({
+      baseUrl: BASE_URL,
+      fetchImpl: fetchMock,
+      retries: 2,
+      retryDelayMs: 1000,
+    });
+    const controller = new AbortController();
+
+    const request = client.getProducts({ signal: controller.signal });
+    const rejection = expect(request).rejects.toMatchObject({ kind: 'aborted' });
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+
+    controller.abort();
+
+    await rejection;
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it('aborts timed-out requests as a network error', async () => {
     let fetchSignal: AbortSignal | undefined;
     const fetchMock = createFetchMock((_url, init) => {
@@ -238,5 +276,14 @@ describe('API client', () => {
 
     await expect(request).rejects.toMatchObject({ kind: 'aborted' });
     expect(fetchSignal?.aborted).toBe(true);
+  });
+});
+
+describe('API base URL normalization', () => {
+  it('uses VITE_API_BASE_URL when present and falls back when blank', () => {
+    expect(normalizeApiBaseUrl(undefined)).toBeUndefined();
+    expect(normalizeApiBaseUrl('   ')).toBeUndefined();
+    expect(normalizeApiBaseUrl(' /api ')).toBe('/api');
+    expect(normalizeApiBaseUrl('https://api.example.com')).toBe('https://api.example.com');
   });
 });

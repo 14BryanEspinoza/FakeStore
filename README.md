@@ -29,19 +29,34 @@ pnpm dev
 
 ## Scripts
 
-| Script              | Descripción                                    |
-| ------------------- | ---------------------------------------------- |
-| `pnpm dev`          | Inicia el servidor de desarrollo               |
-| `pnpm build`        | Verifica tipos y genera el build de producción |
-| `pnpm preview`      | Sirve el build de producción localmente        |
-| `pnpm check`        | Verifica tipos con `tsc -b`                    |
-| `pnpm lint`         | Ejecuta ESLint                                 |
-| `pnpm lint:fix`     | Ejecuta ESLint y corrige lo auto-corregible    |
-| `pnpm format`       | Formatea con Prettier                          |
-| `pnpm format:check` | Verifica el formato sin modificar archivos     |
-| `pnpm test`         | Ejecuta los tests unitarios con Vitest         |
-| `pnpm test:watch`   | Ejecuta Vitest en modo observación             |
-| `pnpm commitlint`   | Valida mensajes de commit                      |
+| Script               | Descripción                                         |
+| -------------------- | --------------------------------------------------- |
+| `pnpm dev`           | Inicia el servidor de desarrollo                    |
+| `pnpm build`         | Verifica tipos y genera el build de producción      |
+| `pnpm preview`       | Sirve el build de producción localmente             |
+| `pnpm check`         | Verifica tipos con `tsc -b`                         |
+| `pnpm lint`          | Ejecuta ESLint                                      |
+| `pnpm lint:fix`      | Ejecuta ESLint y corrige lo auto-corregible         |
+| `pnpm format`        | Formatea con Prettier                               |
+| `pnpm format:check`  | Verifica el formato sin modificar archivos          |
+| `pnpm test`          | Ejecuta los tests unitarios con Vitest              |
+| `pnpm test:coverage` | Ejecuta los tests y exige los umbrales de cobertura |
+| `pnpm test:watch`    | Ejecuta Vitest en modo observación                  |
+| `pnpm smoke`         | Smoke E2E offline por CDP sobre `vite preview`      |
+| `pnpm lighthouse`    | Lighthouse CI con presupuestos de calidad           |
+| `pnpm commitlint`    | Valida mensajes de commit                           |
+
+> `pnpm smoke` requiere un build previo (`pnpm build`) y un Chrome/Chromium local
+> (`CHROME_PATH` o una instalación estándar). El smoke intercepta la API de FakeStore
+> con los fixtures locales, por lo que no consume red ni cuota.
+>
+> `pnpm lighthouse` sirve el build con un mock local de la API; para eso el build debe
+> generarse con la API apuntando al mismo origen:
+>
+> ```bash
+> VITE_API_BASE_URL=/api pnpm build
+> pnpm lighthouse
+> ```
 
 ## Estructura
 
@@ -94,8 +109,12 @@ src/
   cliente HTTP (cache, deduplicación, reintentos, timeout y cancelación), filtros de
   URL, contacto, helpers, búsqueda, carrito (reducer y storage), perfil (validación y
   storage) y debounce; `dom` con `happy-dom`, Testing Library y `jest-dom` cubre
-  catálogo, navegación, detalle, drawer de carrito con checkout simulado y perfil,
-  con `fetch` mockeado desde fixtures reales de FakeStore API.
+  catálogo, navegación, detalle, drawer de carrito con checkout simulado, perfil,
+  contacto, tema y componentes críticos, con `fetch` mockeado desde fixtures reales
+  de FakeStore API.
+- **Cobertura:** `pnpm test:coverage` usa `@vitest/coverage-v8` y falla si no se
+  alcanzan los umbrales configurados (90 % en líneas, sentencias y funciones; 85 % en
+  ramas) sobre `src/`.
 
 ## Catálogo, carrito, perfil y contacto
 
@@ -177,5 +196,18 @@ Los tokens viven en `src/styles/style.css` dentro de `@theme`, `@theme inline` y
 - Lint con ESLint (flat config) y `eslint-plugin-jsx-a11y`.
 - Formato con Prettier y ordenamiento de clases de Tailwind.
 - Tests de dominio con Vitest en Node y de componentes con Testing Library en
-  happy-dom.
-- Integración continua en GitHub Actions (check, lint, formato, tests y build).
+  happy-dom; cobertura mínima exigida en `test:coverage`.
+- **Smoke E2E offline:** `scripts/smoke.mjs` levanta `vite preview`, lanza Chromium
+  headless por CDP e intercepta la API con fixtures locales. Cubre catálogo,
+  búsqueda, filtros, detalle, carrito y checkout simulado, perfil, contacto, 404,
+  overflow horizontal en 5 viewports, tema y reduced motion; en cada estado ejecuta
+  `axe-core` (WCAG A/AA), revisa el árbol AX, la estructura de headings/landmarks y
+  falla ante errores de consola, excepciones, respuestas HTTP ≥ 400 o requests
+  externos inesperados. Deja el reporte en `.smoke/report.json`.
+- **Rendimiento:** `scripts/lighthouse-server.mjs` sirve el build con fallback SPA y
+  un mock local de la API e imágenes; `lighthouserc.cjs` audita `/` y `/products/1`
+  con Lighthouse CI y presupuestos de accesibilidad (100), SEO (100), best practices
+  (≥ 95), CLS (≤ 0.1) y peso de scripts/total. Los reportes quedan en `.lighthouse/`.
+- **Integración continua:** GitHub Actions ejecuta `validate` (check, lint, formato,
+  tests con cobertura, commitlint en PRs, build y smoke) y `lighthouse` en push a
+  `main`/`develop` y pull requests, con caché de pnpm y artefactos de reporte.

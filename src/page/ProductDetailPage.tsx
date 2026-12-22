@@ -79,6 +79,7 @@ export default function ProductDetailPage() {
               width={600}
               height={600}
               decoding='async'
+              fetchPriority='high'
               className='aspect-square h-full w-full object-contain'
             />
           </div>
