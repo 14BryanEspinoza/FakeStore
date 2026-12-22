@@ -33,6 +33,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
+    "smoke": "node scripts/smoke.mjs",
     "prepare": "husky",
     "commitlint": "commitlint"
   },

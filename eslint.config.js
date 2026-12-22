@@ -8,7 +8,15 @@ import tseslint from 'typescript-eslint';
 import { globalIgnores } from 'eslint/config';
 
 export default tseslint.config([
-  globalIgnores(['dist', 'node_modules', '.lighthouse', 'coverage', 'odd']),
+  globalIgnores([
+    'dist',
+    'node_modules',
+    '.lighthouse',
+    '.lighthouseci',
+    '.smoke',
+    'coverage',
+    'odd',
+  ]),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -21,6 +29,18 @@ export default tseslint.config([
     languageOptions: {
       ecmaVersion: 2020,
       globals: globals.browser,
+    },
+  },
+  {
+    files: ['scripts/**/*.mjs'],
+    extends: [js.configs.recommended],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+      globals: {
+        ...globals.node,
+        WebSocket: 'readonly',
+      },
     },
   },
   prettier,
