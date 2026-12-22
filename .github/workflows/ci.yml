@@ -69,6 +69,7 @@ jobs:
         with:
           name: smoke-report
           path: .smoke/report.json
+          include-hidden-files: true
 
   lighthouse:
     name: lighthouse
@@ -103,3 +104,4 @@ jobs:
         with:
           name: lighthouse-report
           path: .lighthouse
+          include-hidden-files: true
