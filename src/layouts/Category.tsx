@@ -1,61 +1,71 @@
-// Import For React
-import { useEffect, useState } from "react"
-// Import For Services
-import { fetchProducts, type Product } from "../services/api"
-// Import For Components
-import { Button } from "../components";
+import { Button } from '../components';
+import { useCategories } from '../hooks';
+import { useCatalogFilters } from '../hooks/useCatalogFilters';
+import { formatCategory } from '../lib/formatters';
 
-// Layout Category
 export const Category = () => {
-  // States
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { status, data: categories, error, retry } = useCategories();
+  const { category, setCategory } = useCatalogFilters();
 
-  // Effect
-  useEffect(() => {
-    // Active
-    let active = true;
+  if (status === 'idle' || status === 'loading') {
+    return (
+      <aside aria-label='Categorías' className='lg:w-56 lg:shrink-0'>
+        <h2 className='font-display text-lg font-semibold text-foreground'>Categorías</h2>
+        <p role='status' className='sr-only'>
+          Cargando categorías…
+        </p>
+        <div aria-hidden='true' className='mt-3 flex flex-wrap gap-2 lg:flex-col'>
+          {[0, 1, 2, 3].map((item) => (
+            <div key={item} className='h-11 w-28 animate-pulse rounded-full bg-surface-muted' />
+          ))}
+        </div>
+      </aside>
+    );
+  }
 
-    // Fetch
-    (async () => {
-      try {
-        const data = await fetchProducts();
-
-        if (active) setProducts(data);
-      } catch (e: any) {
-        if (active) setError(e?.message ?? 'Error al cargar los productos');
-      } finally {
-        if (active) setLoading(false);
-      }
-    })()
-
-    // Return
-    return () => {
-      active = false
-    }
-  }, [])
-
-  // Loading
-  if (loading) return <p>Loading...</p>
-  // Error
-  if (error) return <p>Error: {error}</p>
-
-  // Categories
-  const categories = products.map((p) => p.category).filter((value, index, self) => self.indexOf(value) === index);
+  if (status === 'error') {
+    return (
+      <aside aria-label='Categorías' className='lg:w-56 lg:shrink-0'>
+        <h2 className='font-display text-lg font-semibold text-foreground'>Categorías</h2>
+        <div className='mt-3'>
+          <p role='alert' className='text-sm text-danger'>
+            {error.message}
+          </p>
+          <Button variant='secondary' className='mt-3' onClick={retry}>
+            Reintentar
+          </Button>
+        </div>
+      </aside>
+    );
+  }
 
   return (
-    <div className="w-1/5 mx-auto">
-      <h2 className="font-bold text-lg mb-2">Category</h2>
-      {categories.map((category) => (
+    <aside aria-label='Categorías' className='lg:w-56 lg:shrink-0'>
+      <h2 className='font-display text-lg font-semibold text-foreground'>Categorías</h2>
+      <div className='mt-3 flex flex-wrap gap-2 lg:flex-col lg:items-stretch'>
         <Button
-          onClick={() => { }}
-          hover
-          type="Link"
-          key={category}
-          value={category}
-          className="flex -flex-col ml-4" >{category}</Button>
-      ))}
-    </div>
-  )
-}
+          variant={category === null ? 'primary' : 'secondary'}
+          className='justify-start'
+          aria-pressed={category === null}
+          onClick={() => setCategory(null)}
+        >
+          Todas
+        </Button>
+        {categories.map((item) => {
+          const isActive = category === item;
+          return (
+            <Button
+              key={item}
+              variant={isActive ? 'primary' : 'secondary'}
+              className='justify-start'
+              aria-pressed={isActive}
+              onClick={() => setCategory(isActive ? null : item)}
+            >
+              {formatCategory(item)}
+            </Button>
+          );
+        })}
+      </div>
+    </aside>
+  );
+};

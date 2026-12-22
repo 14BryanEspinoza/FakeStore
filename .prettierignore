@@ -1,5 +1,8 @@
-node_modules
-dist
-*.config.js
-*.config.ts
-.gitignore
+dist/
+node_modules/
+pnpm-lock.yaml
+odd/
+coverage/
+.lighthouse/
+.lighthouseci/
+.smoke/

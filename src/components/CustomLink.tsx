@@ -1,25 +1,36 @@
-// Import For React Router Dom
-import { NavLink } from "react-router-dom"
+import type { ReactNode } from 'react';
+import { NavLink } from 'react-router-dom';
 
-// Interface Custom Link Props
-interface CustomLinkProp {
-  children: React.ReactNode,
-  ruta: string,
-  target?: string,
-  className?: string,
+interface CustomLinkProps {
+  to: string;
+  children: ReactNode;
+  className?: string;
+  end?: boolean;
+  onClick?: () => void;
 }
 
-// Component Custom Link
-export const CustomLink = ({ children, ruta, target, className, }: CustomLinkProp) => {
+const linkBase =
+  'inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium transition-colors duration-200';
+
+export const CustomLink = ({ to, children, className, end, onClick }: CustomLinkProps) => {
   return (
     <NavLink
-      to={ruta}
-      target={target}
+      to={to}
+      end={end}
+      onClick={onClick}
       className={({ isActive }) =>
-        `text-gray-600 hover:underline ${className} ${isActive ? 'font-bold' : ''}`
+        [
+          linkBase,
+          isActive
+            ? 'bg-accent-subtle font-semibold text-accent-text'
+            : 'text-muted hover:bg-surface-muted hover:text-foreground',
+          className,
+        ]
+          .filter(Boolean)
+          .join(' ')
       }
     >
       {children}
     </NavLink>
-  )
-}
+  );
+};

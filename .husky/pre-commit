@@ -1,0 +1,14 @@
+branch="$(git rev-parse --abbrev-ref HEAD)"
+
+# Feature work lands on develop through a `git merge --no-ff` and on main
+# through a pull request. Merges are unaffected: git merge does not run
+# pre-commit.
+case "$branch" in
+main | develop)
+  echo "husky - refusing to commit directly to '$branch'."
+  echo "        Create a feature branch first: git switch -c feat/<name>"
+  exit 1
+  ;;
+esac
+
+pnpm exec lint-staged

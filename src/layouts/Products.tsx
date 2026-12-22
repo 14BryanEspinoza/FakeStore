@@ -1,74 +1,103 @@
-// Import For React
-import { useEffect, useState } from "react";
-// Import For Services
-import { fetchProducts, type Product } from "../services/api";
-import { Button } from "../components";
+import { useMemo } from 'react';
+import { Button, ProductCard } from '../components';
+import { useProducts } from '../hooks';
+import { useCatalogFilters } from '../hooks/useCatalogFilters';
+import { hasCatalogFilters } from '../lib/catalog';
+import { filterProducts } from '../lib/search';
 
-// Layout Products
+const SKELETON_ITEMS = [0, 1, 2, 3, 4, 5];
+
 export const Products = () => {
-  // States
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { status, data: products, error, retry } = useProducts();
+  const filters = useCatalogFilters();
+  const { query, category, clearFilters } = filters;
 
-  // Effect
-  useEffect(() => {
-    // Active
-    let active = true;
+  const filteredProducts = useMemo(
+    () => (products ? filterProducts(products, { query, category }) : []),
+    [products, query, category]
+  );
 
-    // Fetch
-    (async () => {
-      try {
-        const data = await fetchProducts();
-
-        if (active) setProducts(data);
-      } catch (e: any) {
-        if (active) setError(e?.message ?? 'Error al cargar los productos');
-      } finally {
-        if (active) setLoading(false);
-      }
-    })()
-
-    // Return
-    return () => {
-      active = false
-    }
-  }, [])
-
-  // Loading
-  if (loading) return <p>Loading...</p>
-  // Error
-  if (error) return <p>Error: {error}</p>
+  const hasFilters = hasCatalogFilters(filters);
+  const countLabel =
+    filteredProducts.length === 1 ? '1 producto' : `${filteredProducts.length} productos`;
 
   return (
-    <div className="w-full grid grid-cols-3 gap-4 p-4">
-      {products.map((product) => (
-        <div key={product.id} className="flex flex-col justify-between mb-4">
-          <div className="relative p-8 rounded bg-[#EDEDED]">
-            <img
-              src={product.image}
-              alt={product.title}
-              className="size-46"
-            />
-            <p className="absolute top-2 right-2 py-1 px-2 rounded-full text-xs bg-white">{product.category}</p>
-          </div>
-          <h3 className="mt-2 font-bold text-sm">{product.title}</h3>
-          <div className="flex justify-between p-4 text-xs">
-            <p>⭐{product.rating.rate} [{product.rating.count} reviews]</p>
-            <p className="font-bold">$ {product.price}</p>
-          </div>
-          <div className="text-sm">
-            <Button
-              onClick={() => { }}
-              children="Add to Cart"
-              className="px-3 py-1 rounded-2xl border border-gray-300 bg-gray-100" hover />
-            <Button
-              onClick={() => { }}
-              children="Buy Now"
-              className="px-3 py-1 ml-4 rounded-2xl border border-gray-300 bg-gray-100" hover />
-          </div>
+    <section id='products' aria-labelledby='products-title' className='min-w-0 flex-1'>
+      <div className='flex items-baseline justify-between gap-2'>
+        <h2 id='products-title' className='font-display text-2xl font-semibold text-foreground'>
+          Productos
+        </h2>
+        {status === 'success' ? (
+          <p role='status' aria-live='polite' className='text-sm text-muted'>
+            {countLabel}
+          </p>
+        ) : null}
+      </div>
+
+      {status === 'idle' || status === 'loading' ? (
+        <>
+          <p role='status' className='sr-only'>
+            Cargando productos…
+          </p>
+          <ul
+            aria-hidden='true'
+            className='mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3'
+          >
+            {SKELETON_ITEMS.map((item) => (
+              <li
+                key={item}
+                className='flex h-full flex-col overflow-hidden rounded-card border border-border bg-surface shadow-card'
+              >
+                <div className='aspect-square animate-pulse bg-surface-muted' />
+                <div className='flex flex-col gap-3 p-5'>
+                  <div className='h-4 w-4/5 animate-pulse rounded-full bg-surface-muted' />
+                  <div className='h-4 w-1/2 animate-pulse rounded-full bg-surface-muted' />
+                  <div className='h-11 w-full animate-pulse rounded-full bg-surface-muted' />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+
+      {status === 'error' ? (
+        <div className='mt-5 rounded-card border border-border bg-surface p-6 shadow-card'>
+          <p role='alert' className='text-sm text-danger'>
+            {error.message}
+          </p>
+          <Button variant='secondary' className='mt-4' onClick={retry}>
+            Reintentar
+          </Button>
         </div>
-      ))}
-    </div>
-  )
-}
+      ) : null}
+
+      {status === 'success' && filteredProducts.length === 0 ? (
+        <div className='mt-5 rounded-card border border-border bg-surface p-8 text-center shadow-card'>
+          <h3 className='font-display text-lg font-semibold text-foreground'>
+            No encontramos productos
+          </h3>
+          <p className='mt-2 text-sm text-muted'>
+            {hasFilters
+              ? 'Prueba con otra búsqueda o limpia los filtros para ver todo el catálogo.'
+              : 'No hay productos disponibles por el momento.'}
+          </p>
+          {hasFilters ? (
+            <Button variant='secondary' className='mt-4' onClick={clearFilters}>
+              Limpiar filtros
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+
+      {status === 'success' && filteredProducts.length > 0 ? (
+        <ul className='mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3'>
+          {filteredProducts.map((product) => (
+            <li key={product.id}>
+              <ProductCard product={product} />
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
+  );
+};

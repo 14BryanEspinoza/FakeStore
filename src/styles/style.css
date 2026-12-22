@@ -1,13 +1,144 @@
-/* Import Styles TailwindCss */
 @import 'tailwindcss';
 
-/* Estilos para el scroll bar */
-html {
-  scrollbar-width: thin;
-  scroll-behavior: smooth;
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@font-face {
+  font-family: 'Electrolize';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/electrolize-latin-400-normal.woff2') format('woff2');
 }
 
-/* Body */
-body {
-  font-family: 'Electrolize', sans-serif;
+@theme {
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    'Noto Sans', sans-serif;
+  --font-display: 'Electrolize', ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-50: #eef5fb;
+  --color-brand-100: #d9e9f6;
+  --color-brand-200: #b9d5ed;
+  --color-brand-300: #8fbbe0;
+  --color-brand-400: #6aa6d4;
+  --color-brand-500: #538fc3;
+  --color-brand-600: #2b6699;
+  --color-brand-700: #22537d;
+  --color-brand-800: #1c4162;
+  --color-brand-900: #183650;
+  --color-brand-950: #0f2538;
+
+  --radius-card: 1.25rem;
+  --radius-field: 0.875rem;
+
+  --shadow-card: 0 22px 45px -28px rgb(15 37 56 / 0.35);
+  --shadow-header: 0 12px 30px -20px rgb(15 37 56 / 0.35);
+}
+
+@theme inline {
+  --color-background: var(--app-background);
+  --color-surface: var(--app-surface);
+  --color-surface-muted: var(--app-surface-muted);
+  --color-foreground: var(--app-foreground);
+  --color-muted: var(--app-muted);
+  --color-border: var(--app-border);
+  --color-border-strong: var(--app-border-strong);
+  --color-accent: var(--app-accent);
+  --color-accent-hover: var(--app-accent-hover);
+  --color-accent-foreground: var(--app-accent-foreground);
+  --color-accent-subtle: var(--app-accent-subtle);
+  --color-accent-text: var(--app-accent-text);
+  --color-danger: var(--app-danger);
+  --color-overlay: var(--app-overlay);
+  --color-focus: var(--app-focus);
+}
+
+:root {
+  color-scheme: light;
+  --app-background: #f5f8fc;
+  --app-surface: #ffffff;
+  --app-surface-muted: #e8eff7;
+  --app-foreground: #0f1b2d;
+  --app-muted: #47576f;
+  --app-border: #788ba4;
+  --app-border-strong: #586d88;
+  --app-accent: #2b6699;
+  --app-accent-hover: #22537d;
+  --app-accent-foreground: #ffffff;
+  --app-accent-subtle: #dcebf7;
+  --app-accent-text: #1c4a73;
+  --app-danger: #b42318;
+  --app-overlay: rgb(8 15 28 / 0.72);
+  --app-focus: #1d6fb8;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --app-background: #0b1320;
+  --app-surface: #111d30;
+  --app-surface-muted: #1a2a42;
+  --app-foreground: #f2f6fb;
+  --app-muted: #a9b9cf;
+  --app-border: #637b9c;
+  --app-border-strong: #8298b6;
+  --app-accent: #7cb2dd;
+  --app-accent-hover: #9dcbed;
+  --app-accent-foreground: #08111f;
+  --app-accent-subtle: #16324d;
+  --app-accent-text: #9ccbf1;
+  --app-danger: #ff9f95;
+  --app-overlay: rgb(4 9 18 / 0.78);
+  --app-focus: #9ccbf1;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--app-background);
+    color: var(--app-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--app-focus);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .hero-backdrop {
+    background-color: var(--color-brand-950);
+    background-image:
+      radial-gradient(circle at 18% 20%, rgb(83 143 195 / 0.45), transparent 45%),
+      radial-gradient(circle at 82% 30%, rgb(106 166 212 / 0.28), transparent 42%),
+      linear-gradient(115deg, rgb(15 37 56 / 0.92), rgb(24 54 80 / 0.96));
+  }
+
+  .hero-grid {
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.07) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
 }

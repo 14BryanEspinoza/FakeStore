@@ -1,22 +1,21 @@
-// Interface Button Props
-interface ButtonProps {
-  children?: React.ReactNode,
-  className?: string,
-  onClick: () => void,
-  hover?: boolean,
-  type?: "Button" | "Link",
-  value?: string,
+import type { ComponentPropsWithRef, ReactNode } from 'react';
+import { buttonClasses, type ButtonVariant } from './buttonStyles';
+
+interface ButtonProps extends ComponentPropsWithRef<'button'> {
+  children?: ReactNode;
+  variant?: ButtonVariant;
 }
 
-// Component Button
-export const Button = ({ children, className, onClick, hover, type, value }: ButtonProps) => {
+export const Button = ({
+  children,
+  variant = 'primary',
+  type = 'button',
+  className,
+  ...props
+}: ButtonProps) => {
   return (
-    <button
-      className={`hover:cursor-pointer ${type ? `${hover ? 'hover:text-[#538fc3ae] hover:underline transition-all duration-500' : ''}` : `${hover ? 'hover:bg-[#538fc3ae] transition-all duration-500' : ''}`} ${className}`}
-      onClick={onClick}
-      value={value}
-    >
+    <button type={type} className={buttonClasses(variant, className)} {...props}>
       {children}
     </button>
-  )
-}
+  );
+};
