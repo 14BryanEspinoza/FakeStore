@@ -138,7 +138,9 @@ function verifyFixtureAssumptions() {
 
 function findChrome() {
   const candidates = [];
-  if (process.env.CHROME_PATH) candidates.push(process.env.CHROME_PATH);
+  for (const envVar of ['CHROME_PATH', 'CHROME_BIN']) {
+    if (process.env[envVar]) candidates.push(process.env[envVar]);
+  }
 
   const playwrightRoot =
     process.env.PLAYWRIGHT_BROWSERS_PATH || path.join(homedir(), '.cache', 'ms-playwright');
@@ -160,8 +162,11 @@ function findChrome() {
   candidates.push(
     '/usr/bin/google-chrome',
     '/usr/bin/google-chrome-stable',
+    '/opt/google/chrome/chrome',
+    '/opt/google/chrome/google-chrome',
     '/usr/bin/chromium',
-    '/usr/bin/chromium-browser'
+    '/usr/bin/chromium-browser',
+    '/snap/bin/chromium'
   );
 
   const found = candidates.find((candidate) => existsSync(candidate));
@@ -1023,6 +1028,69 @@ async function catalogScenario() {
   await auditState('catalog: home', { themes: ['light', 'dark'] });
 }
 
+async function assetsScenario() {
+  await resetApp('/');
+  await waitCatalogLoaded();
+
+  const info = await evalValue(`(async () => {
+    await document.fonts.ready;
+    const resourceNames = performance.getEntriesByType('resource').map((entry) => entry.name);
+    const scripts = Array.from(document.querySelectorAll('script[src]')).map(
+      (script) => new URL(script.src).pathname
+    );
+    const styles = Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map(
+      (link) => new URL(link.href).pathname
+    );
+    const externalFontLinks = Array.from(document.querySelectorAll('link[href]'))
+      .map((link) => link.href)
+      .filter((href) => /fonts\\.(googleapis|gstatic)\\.com/.test(href));
+    return {
+      resourceNames,
+      scripts,
+      styles,
+      externalFontLinks,
+      h1Font: getComputedStyle(document.querySelector('main h1')).fontFamily,
+      bodyFont: getComputedStyle(document.body).fontFamily,
+      fontLoaded: document.fonts.check('16px Electrolize'),
+    };
+  })()`);
+
+  const fontResources = info.resourceNames.filter((name) => name.endsWith('.woff2'));
+  expect(fontResources.length >= 1, 'expected a locally served woff2 font request');
+  expect(
+    fontResources.every((name) => name.startsWith(`${BASE_URL}/assets/`)),
+    `expected font to be served from local assets, got ${JSON.stringify(fontResources)}`
+  );
+  expect(info.fontLoaded, 'expected the local Electrolize font to be loaded');
+  expect(info.h1Font.includes('Electrolize'), `expected display font, got ${info.h1Font}`);
+  expect(info.bodyFont.includes('system-ui'), `expected system sans stack, got ${info.bodyFont}`);
+  expect(
+    info.externalFontLinks.length === 0,
+    `external font links are not allowed: ${JSON.stringify(info.externalFontLinks)}`
+  );
+  expect(
+    info.scripts.length === 1 && /\/assets\/index-[A-Za-z0-9_-]+\.js$/.test(info.scripts[0]),
+    `expected one hashed script asset, got ${JSON.stringify(info.scripts)}`
+  );
+  expect(
+    info.styles.length === 1 && /\/assets\/index-[A-Za-z0-9_-]+\.css$/.test(info.styles[0]),
+    `expected one hashed stylesheet asset, got ${JSON.stringify(info.styles)}`
+  );
+
+  const assetResponse = await fetch(`${BASE_URL}${info.scripts[0]}`);
+  expect(assetResponse.status === 200, `expected asset 200, got ${assetResponse.status}`);
+  const etag = assetResponse.headers.get('etag');
+  expect(Boolean(etag), 'preview should expose an ETag for hashed assets');
+  const revalidated = await fetch(`${BASE_URL}${info.scripts[0]}`, {
+    headers: { 'If-None-Match': etag },
+  });
+  expect(
+    revalidated.status === 304,
+    `expected 304 for conditional asset request, got ${revalidated.status}`
+  );
+  expectDataRequests({ '/products': 1, '/products/categories': 1 });
+}
+
 async function searchScenario() {
   await resetApp('/');
   await waitCatalogLoaded();
@@ -1111,6 +1179,7 @@ async function detailScenario() {
             height: image.getAttribute('height'),
             square: image.className.includes('aspect-square'),
             contained: image.className.includes('object-contain'),
+            fetchPriority: image.getAttribute('fetchpriority'),
           }
         : null,
     };
@@ -1125,7 +1194,8 @@ async function detailScenario() {
       detail.image.width === '600' &&
       detail.image.height === '600' &&
       detail.image.square === true &&
-      detail.image.contained === true,
+      detail.image.contained === true &&
+      detail.image.fetchPriority === 'high',
     `unexpected detail image attributes: ${JSON.stringify(detail.image)}`
   );
 
@@ -1650,6 +1720,7 @@ async function main() {
     await setupPage(state.cdp);
 
     await runScenario('catalog home, data and structure', catalogScenario);
+    await runScenario('local fonts and hashed asset caching', assetsScenario);
     await runScenario('search debounce and clear', searchScenario);
     await runScenario('category filter toggle', filterScenario);
     await runScenario('product detail', detailScenario);
