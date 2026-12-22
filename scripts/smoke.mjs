@@ -507,6 +507,13 @@ async function fulfill(requestId, { status, contentType, body }) {
   await sendCdp('Fetch.fulfillRequest', params);
 }
 
+function isCancelledInterceptionError(error) {
+  const message = error instanceof Error ? error.message : String(error);
+  return /Invalid InterceptionId|Invalid requestId|No resource with given identifier|Session closed/i.test(
+    message
+  );
+}
+
 async function handleFetchPaused(params) {
   const requestId = params.requestId;
   try {
@@ -544,6 +551,11 @@ async function handleFetchPaused(params) {
     const response = apiFixtureResponse(url);
     await fulfill(requestId, response);
   } catch (error) {
+    if (isCancelledInterceptionError(error)) {
+      // The page navigated or unmounted while the request was paused; Chrome
+      // already discarded the interception and there is nothing left to fulfill.
+      return;
+    }
     state.runtimeIssues.internalErrors.push(
       `Interception failed for ${params.request.url}: ${error instanceof Error ? error.message : String(error)}`
     );
