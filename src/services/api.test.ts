@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import categoriesFixture from '../lib/__fixtures__/categories.json';
 import productFixture from '../lib/__fixtures__/product.json';
 import productsFixture from '../lib/__fixtures__/products.json';
-import { createApiClient } from './api';
+import { createApiClient, normalizeApiBaseUrl } from './api';
 import { ApiError } from './errors';
 
 const BASE_URL = 'https://api.test';
@@ -276,5 +276,14 @@ describe('API client', () => {
 
     await expect(request).rejects.toMatchObject({ kind: 'aborted' });
     expect(fetchSignal?.aborted).toBe(true);
+  });
+});
+
+describe('API base URL normalization', () => {
+  it('uses VITE_API_BASE_URL when present and falls back when blank', () => {
+    expect(normalizeApiBaseUrl(undefined)).toBeUndefined();
+    expect(normalizeApiBaseUrl('   ')).toBeUndefined();
+    expect(normalizeApiBaseUrl(' /api ')).toBe('/api');
+    expect(normalizeApiBaseUrl('https://api.example.com')).toBe('https://api.example.com');
   });
 });

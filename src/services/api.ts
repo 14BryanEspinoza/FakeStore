@@ -282,7 +282,14 @@ export function createApiClient(config: ApiClientConfig = {}): ApiClient {
   };
 }
 
-export const apiClient = createApiClient();
+export function normalizeApiBaseUrl(value: string | undefined): string | undefined {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : undefined;
+}
+
+export const apiClient = createApiClient({
+  baseUrl: normalizeApiBaseUrl(import.meta.env.VITE_API_BASE_URL),
+});
 
 export const fetchProducts = (options?: ApiRequestOptions): Promise<Product[]> =>
   apiClient.getProducts(options);
